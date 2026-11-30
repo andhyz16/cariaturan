@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kitab Air & Regulasi - Mesin Pencari UU & Aturan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                            800: '#0c4a6e',
+                            900: '#082f49',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- PDF.js for in-browser client-side PDF parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+    <style>
+        mark {
+            background-color: #fef08a !important;
+            color: #451a03 !important;
+            font-weight: 600;
+            padding: 0.1rem 0.25rem;
+            border-radius: 0.25rem;
+        }
+        .result-card {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .result-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-sky-200">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-cyan-500 flex items-center justify-center text-white shadow-md shadow-sky-500/20">
+                    <i data-lucide="scale" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 leading-tight flex items-center gap-2">
+                        Kitab Air & Regulasi
+                        <span class="text-xs bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-full border border-emerald-200">GitHub Pages</span>
+                    </h1>
+                    <p class="text-xs text-slate-500">Pencarian Cepat Undang-Undang & Peraturan Terkait</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <div id="statsSummary" class="hidden sm:flex items-center gap-2 text-xs font-medium text-slate-600 bg-slate-100 py-1.5 px-3 rounded-lg border border-slate-200">
+                    <span class="flex items-center gap-1"><i data-lucide="book-open" class="w-3.5 h-3.5 text-sky-600"></i> <span id="statDocCount">3</span> Dokumen</span>
+                    <span class="text-slate-300">•</span>
+                    <span class="flex items-center gap-1"><i data-lucide="file-text" class="w-3.5 h-3.5 text-sky-600"></i> <span id="statArticleCount">17</span> Pasal</span>
+                </div>
+
+                <button id="btnOpenDocs" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium py-2 px-3 sm:px-4 rounded-lg shadow-sm transition">
+                    <i data-lucide="folder-cog" class="w-4 h-4"></i>
+                    <span>Kelola Dokumen / Upload PDF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6">
+
+        <!-- Search Hero Section -->
+        <div class="bg-gradient-to-br from-slate-900 via-sky-950 to-slate-900 rounded-2xl p-6 sm:p-10 shadow-xl text-white relative overflow-hidden">
+            <div class="absolute -right-12 -top-12 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -left-12 -bottom-12 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="max-w-3xl mx-auto text-center relative z-10">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-semibold mb-4 border border-sky-400/20 backdrop-blur-sm">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    ⚡ Pencarian Instan (Ketik & Hasil Langsung Muncul)
+                </div>
+                <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3">
+                    Cari Aturan & UU Seketika
+                </h2>
+                <p class="text-sm sm:text-base text-slate-300 mb-8 max-w-xl mx-auto">
+                    Ketik kata kunci, pasal, atau topik (misal: <em>izin air, sanksi pidana, pencemaran air, hak rakyat</em>) — pasal terkait langsung muncul tanpa menunggu.
+                </p>
+
+                <!-- Search Input Field -->
+                <div class="relative text-slate-800 text-left">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                        <i data-lucide="search" class="w-5 h-5"></i>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        autofocus
+                        autocomplete="off"
+                        placeholder="Ketik topik atau kata kunci... (contoh: izin pengusahaan air, sanksi pidana, SPAM)" 
+                        class="w-full pl-12 pr-12 py-4 rounded-xl text-slate-900 bg-white border border-slate-200 shadow-2xl focus:outline-none focus:ring-4 focus:ring-sky-500/30 text-base sm:text-lg transition"
+                    >
+                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                        <button id="btnClearSearch" class="hidden text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition" title="Hapus ketikan">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Query Tags -->
+                <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
+                    <span class="text-slate-400">Coba cari:</span>
+                    <button class="quick-tag bg-white/10 hover:bg-white/20 text-slate-200 px-2.5 py-1 rounded-md transition">Izin Pengusahaan Air</button>
+                    <button class="quick-tag bg-white/10 hover:bg-white/20 text-slate-200 px-2.5 py-1 rounded-md transition">Hak Rakyat atas Air</button>
+                    <button class="quick-tag bg-white/10 hover:bg-white/20 text-slate-200 px-2.5 py-1 rounded-md transition">Sanksi Pidana</button>
+                    <button class="quick-tag bg-white/10 hover:bg-white/20 text-slate-200 px-2.5 py-1 rounded-md transition">Pencemaran Air</button>
+                    <button class="quick-tag bg-white/10 hover:bg-white/20 text-slate-200 px-2.5 py-1 rounded-md transition">Air Tanah</button>
+                    <button class="quick-tag bg-white/10 hover:bg-white/20 text-slate-200 px-2.5 py-1 rounded-md transition">Pasal 33</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter & Control Toolbar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200">
+            <!-- Filter Pills -->
+            <div class="flex flex-wrap items-center gap-2" id="docTypeFilters">
+                <button data-type="Semua" class="filter-pill active px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-sky-600 text-white shadow-xs transition">
+                    Semua Jenis
+                </button>
+                <button data-type="UU" class="filter-pill px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
+                    UU (Undang-Undang)
+                </button>
+                <button data-type="PP" class="filter-pill px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
+                    PP (Peraturan Pemerintah)
+                </button>
+                <button data-type="Perpres" class="filter-pill px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
+                    Perpres
+                </button>
+                <button data-type="Permen" class="filter-pill px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
+                    Permen
+                </button>
+            </div>
+
+            <!-- Specific Document Select Filter -->
+            <div class="flex items-center gap-2">
+                <label for="filterDocSelect" class="text-xs text-slate-500 whitespace-nowrap">Filter Dokumen:</label>
+                <select id="filterDocSelect" class="text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500 max-w-[240px] truncate">
+                    <option value="">Semua Dokumen</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Results Counter & Info Bar -->
+        <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+            <div id="resultsCount">Menampilkan hasil...</div>
+            <div class="flex items-center gap-1.5 text-emerald-600 font-medium">
+                <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i>
+                Pencarian Berjalan Instan di Browser
+            </div>
+        </div>
+
+        <!-- Search Results Grid/List -->
+        <div id="resultsContainer" class="space-y-4"></div>
+
+        <!-- Empty State (No Results) -->
+        <div id="emptyState" class="hidden text-center py-16 px-4 bg-white rounded-2xl border border-slate-200">
+            <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="search-x" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800 mb-1">Tidak Ada Aturan yang Cocok</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto mb-6">
+                Coba gunakan kata kunci yang lebih umum, periksa ejaan, atau unggah PDF peraturan baru.
+            </p>
+            <button id="btnEmptyUpload" class="inline-flex items-center gap-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold py-2 px-4 rounded-lg transition">
+                <i data-lucide="upload" class="w-4 h-4"></i>
+                Upload Dokumen PDF Sekarang
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p>© 2026 Kitab Air & Regulasi. Dijalankan langsung melalui GitHub Pages.</p>
+            <p class="flex items-center gap-1.5">
+                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i> 100% Client-Side & Cepat
+            </p>
+        </div>
+    </footer>
+
+    <!-- MODAL: Manage Documents & PDF Upload -->
+    <div id="docsModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="files" class="w-5 h-5 text-sky-600"></i>
+                    <h3 class="font-bold text-slate-900 text-base">Kelola Dokumen Peraturan (PDF)</h3>
+                </div>
+                <button id="btnCloseDocsModal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-200 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-6 flex-1">
+                <!-- Upload Zone -->
+                <div class="border-2 border-dashed border-sky-300 rounded-xl p-6 text-center bg-sky-50/50 hover:bg-sky-50 transition relative" id="dropZone">
+                    <input type="file" id="pdfFileInput" accept="application/pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                    <div class="flex flex-col items-center pointer-events-none">
+                        <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center mb-3">
+                            <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                        </div>
+                        <h4 class="font-semibold text-slate-800 text-sm mb-1">Klik atau Tarik File PDF ke Sini</h4>
+                        <p class="text-xs text-slate-500 mb-3">PDF akan langsung diekstrak di dalam browser dan pasalnya otomatis dapat dicari seketika.</p>
+                        <span class="inline-block text-[11px] bg-sky-200 text-sky-800 font-medium px-2.5 py-0.5 rounded-full">Format .pdf</span>
+                    </div>
+                </div>
+
+                <!-- Upload Status Alert -->
+                <div id="uploadStatusBox" class="hidden p-4 rounded-xl text-xs flex items-center gap-3">
+                    <div id="uploadStatusIcon"></div>
+                    <div id="uploadStatusText" class="flex-1 font-medium"></div>
+                </div>
+
+                <!-- Existing Documents Table -->
+                <div>
+                    <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Dokumen yang Terindeks</h4>
+                    <div class="border border-slate-200 rounded-xl overflow-hidden">
+                        <table class="w-full text-left text-xs text-slate-600">
+                            <thead class="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
+                                <tr>
+                                    <th class="p-3">Nama Peraturan</th>
+                                    <th class="p-3">Jenis</th>
+                                    <th class="p-3">Jumlah Pasal</th>
+                                    <th class="p-3 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="docsTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 text-right">
+                <button id="btnCloseDocsModal2" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold py-2 px-4 rounded-lg transition">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Full Article Detail -->
+    <div id="articleModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-2">
+                    <span id="modalDocBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800">UU</span>
+                    <h3 id="modalPasalTitle" class="font-bold text-slate-900 text-base">Pasal</h3>
+                </div>
+                <button id="btnCloseArticleModal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-200 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-4 flex-1">
+                <div>
+                    <h4 id="modalDocTitle" class="text-sm font-semibold text-slate-900"></h4>
+                    <p id="modalBabTitle" class="text-xs text-slate-500 font-medium"></p>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div id="modalContent" class="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap font-sans"></div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-2">
+                    <span id="modalPageInfo">Halaman</span>
+                    <button id="btnCopyModalPasal" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span>Salin Bunyi Pasal</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 hidden bg-slate-900 text-white text-xs font-medium py-3 px-4 rounded-xl shadow-2xl flex items-center gap-2">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastMsg">Teks disalin ke clipboard</span>
+    </div>
+
+    <!-- Embedded Initial Legal Dataset & Client Logic -->
+    <script>
+        const INITIAL_DOCS = [
+            {
+                id: 1,
+                title: "Undang-Undang Republik Indonesia Nomor 17 Tahun 2019 tentang Sumber Daya Air",
+                short_title: "UU No. 17/2019",
+                doc_type: "UU",
+                filename: "UU_Nomor_17_Tahun_2019.pdf",
+                articles: [
+                    {
+                        bab: "BAB I - KETENTUAN UMUM",
+                        pasal_number: "Pasal 1",
+                        page: 2,
+                        content: "Dalam Undang-Undang ini yang dimaksud dengan:\n1. Sumber Daya Air adalah air, sumber air, dan daya air yang terkandung di dalamnya.\n2. Air adalah semua air yang terdapat pada, di atas, ataupun di bawah permukaan tanah, termasuk dalam pengertian ini air permukaan, air tanah, air hujan, dan air laut yang berada di darat.\n3. Air Permukaan adalah semua air yang terdapat pada permukaan tanah.\n4. Air Tanah adalah air yang terdapat di dalam lapisan tanah atau batuan di bawah permukaan tanah.\n5. Pengelolaan Sumber Daya Air adalah upaya merencanakan, melaksanakan, memantau, dan mengevaluasi penyelenggaraan konservasi sumber daya air, pendayagunaan sumber daya air, dan pengendalian daya rusak air.\n6. Hak Rakyat atas Air adalah hak yang dijamin oleh negara kepada setiap orang untuk mendapatkan air bagi kebutuhan pokok sehari-hari guna memenuhi hidup yang sehat, bersih, dan produktif.\n7. Alokasi Air adalah pembagian dan penentuan pemanfaatan air untuk berbagai keperluan pengguna air pada wilayah sungai."
+                    },
+                    {
+                        bab: "BAB II - PENGUASAAN DAN HAK RAKYAT ATAS AIR",
+                        pasal_number: "Pasal 5",
+                        page: 6,
+                        content: "Sumber Daya Air dikuasai oleh negara dan dipergunakan untuk sebesar-besar kemakmuran rakyat."
+                    },
+                    {
+                        bab: "BAB II - PENGUASAAN DAN HAK RAKYAT ATAS AIR",
+                        pasal_number: "Pasal 6",
+                        page: 7,
+                        content: "(1) Negara menjamin hak rakyat atas air guna memenuhi kebutuhan pokok minimal sehari-hari bagi kehidupan yang sehat dan bersih dengan jumlah yang cukup, kualitas yang baik, aman, terjaga kesinambungannya, dan terjangkau.\n(2) Hak rakyat atas air sebagaimana dimaksud pada ayat (1) dijamin oleh Pemerintah Pusat dan/atau Pemerintah Daerah."
+                    },
+                    {
+                        bab: "BAB II - PENGUASAAN DAN HAK RAKYAT ATAS AIR",
+                        pasal_number: "Pasal 7",
+                        page: 8,
+                        content: "(1) Sumber Daya Air tidak dapat dimiliki dan/atau dikuasai oleh perseorangan, kelompok masyarakat, atau badan usaha.\n(2) Sumber Daya Air sebagaimana dimaksud pada ayat (1) dapat dimanfaatkan untuk kebutuhan pokok sehari-hari, pertanian rakyat, dan penggunaan sumber daya air untuk kebutuhan usaha dengan izin."
+                    },
+                    {
+                        bab: "BAB II - PENGUASAAN DAN HAK RAKYAT ATAS AIR",
+                        pasal_number: "Pasal 8",
+                        page: 8,
+                        content: "(1) Hak guna air terdiri atas hak guna pakai air dan hak guna usaha air.\n(2) Hak guna pakai air diperoleh tanpa izin untuk memenuhi kebutuhan pokok sehari-hari bagi perseorangan dan pertanian rakyat di dalam sistem irigasi yang sudah ada.\n(3) Hak guna pakai air memerlukan izin apabila penggunaan air mengubah kondisi alami sumber air atau ditujukan untuk pertanian rakyat di luar sistem irigasi yang sudah ada.\n(4) Hak guna usaha air memerlukan izin dari Pemerintah Pusat atau Pemerintah Daerah sesuai dengan kewenangannya."
+                    },
+                    {
+                        bab: "BAB III - TUGAS DAN WEWENANG",
+                        pasal_number: "Pasal 12",
+                        page: 10,
+                        content: "Pemerintah Pusat mempunyai tugas:\na. menyusun dan menetapkan kebijakan nasional Sumber Daya Air;\nb. menyusun pola pengelolaan Sumber Daya Air dan rencana pengelolaan Sumber Daya Air pada wilayah sungai lintas provinsi, wilayah sungai lintas negara, dan wilayah sungai strategis nasional;\nc. menetapkan dan mengelola kawasan suaka alam, kawasan pelestarian alam, serta zona pemanfaatan Sumber Daya Air."
+                    },
+                    {
+                        bab: "BAB IV - PENGELOLAAN SUMBER DAYA AIR (Konservasi)",
+                        pasal_number: "Pasal 24",
+                        page: 18,
+                        content: "(1) Konservasi Sumber Daya Air ditujukan untuk menjaga kelangsungan keberadaan daya dukung, daya tampung, dan fungsi Sumber Daya Air.\n(2) Konservasi Sumber Daya Air sebagaimana dimaksud pada ayat (1) dilakukan melalui kegiatan:\na. perlindungan dan pelestarian Sumber Daya Air;\nb. pengawetan air; dan\nc. pengelolaan kualitas air dan pengendalian pencemaran air."
+                    },
+                    {
+                        bab: "BAB IV - PENGELOLAAN SUMBER DAYA AIR (Konservasi)",
+                        pasal_number: "Pasal 27",
+                        page: 21,
+                        content: "(1) Pengendalian pencemaran air ditujukan untuk mempertahankan dan memulihkan kualitas air yang masuk dan yang berada pada Sumber Air.\n(2) Setiap orang, badan usaha, atau instansi dilarang membuang limbah atau bahan pencemar ke sumber air tanpa izin lingkungan atau melebihi baku mutu air yang ditetapkan."
+                    },
+                    {
+                        bab: "BAB IV - PENGELOLAAN SUMBER DAYA AIR (Pendayagunaan)",
+                        pasal_number: "Pasal 40",
+                        page: 29,
+                        content: "(1) Penggunaan Sumber Daya Air untuk kebutuhan usaha diselenggarakan dengan memperhatikan prinsip keadilan, kelestarian lingkungan, dan kepentingan umum.\n(2) Penggunaan Sumber Daya Air untuk kebutuhan usaha sebagaimana dimaksud pada ayat (1) dapat diberikan izin kepada:\na. badan usaha milik negara (BUMN);\nb. badan usaha milik daerah (BUMD);\nc. badan usaha milik desa;\nd. koperasi; atau\ne. badan usaha swasta dengan persyaratan ketat dan tidak mengorbankan hak rakyat atas air."
+                    },
+                    {
+                        bab: "BAB IV - PENGELOLAAN SUMBER DAYA AIR (Pendayagunaan)",
+                        pasal_number: "Pasal 46",
+                        page: 33,
+                        content: "(1) Pengambilan air tanah untuk kebutuhan usaha dan/atau non-usaha dalam jumlah tertentu wajib memiliki izin pengusahaan air tanah atau persetujuan penggunaan air tanah dari Pemerintah Pusat.\n(2) Pengambilan air tanah tanpa izin atau melebihi kuota debit yang diizinkan dapat dikenakan sanksi administratif dan/atau sanksi pidana sesuai ketentuan perundang-undangan."
+                    },
+                    {
+                        bab: "BAB VII - PERIZINAN",
+                        pasal_number: "Pasal 51",
+                        page: 37,
+                        content: "(1) Setiap Orang yang melakukan Penggunaan Sumber Daya Air untuk kebutuhan usaha wajib memiliki izin dari Pemerintah Pusat atau Pemerintah Daerah sesuai dengan kewenangannya.\n(2) Izin sebagaimana dimaksud pada ayat (1) tidak dapat dialihkan, disewakan, atau dipindahtangankan kepada pihak lain dalam bentuk apa pun.\n(3) Pelanggaran terhadap ketentuan pengalihan izin berakibat pada pencabutan izin secara sepihak oleh pemberi izin."
+                    },
+                    {
+                        bab: "BAB XII - KETENTUAN PIDANA",
+                        pasal_number: "Pasal 68",
+                        page: 45,
+                        content: "Setiap Orang yang dengan sengaja:\na. melakukan kegiatan yang mengakibatkan rusaknya Sumber Daya Air dan prasarananya; atau\nb. melakukan kegiatan yang mengakibatkan terganggunya upaya pengawetan air,\ndipidana dengan pidana penjara paling singkat 3 (tiga) tahun dan paling lama 9 (sembilan) tahun dan denda paling sedikit Rp5.000.000.000,00 (lima miliar rupiah) dan paling banyak Rp15.000.000.000,00 (lima belas miliar rupiah)."
+                    },
+                    {
+                        bab: "BAB XII - KETENTUAN PIDANA",
+                        pasal_number: "Pasal 70",
+                        page: 47,
+                        content: "Setiap Orang yang dengan sengaja menggunakan Sumber Daya Air untuk kebutuhan usaha tanpa izin sebagaimana dimaksud dalam Pasal 40 ayat (2) atau Pasal 51 ayat (1) dipidana dengan pidana penjara paling singkat 1 (satu) tahun dan paling lama 3 (tiga) tahun dan denda paling sedikit Rp1.000.000.000,00 (satu miliar rupiah) dan paling banyak Rp5.000.000.000,00 (lima miliar rupiah)."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "Peraturan Pemerintah Republik Indonesia Nomor 122 Tahun 2015 tentang Sistem Penyediaan Air Minum",
+                short_title: "PP No. 122/2015",
+                doc_type: "PP",
+                filename: "PP_Nomor_122_Tahun_2015.pdf",
+                articles: [
+                    {
+                        bab: "BAB I - KETENTUAN UMUM",
+                        pasal_number: "Pasal 1",
+                        page: 1,
+                        content: "Dalam Peraturan Pemerintah ini yang dimaksud dengan:\n1. Sistem Penyediaan Air Minum yang selanjutnya disingkat SPAM merupakan satu kesatuan sarana dan prasarana penyediaan Air Minum.\n2. Air Minum adalah air minum rumah tangga yang melalui proses pengolahan atau tanpa proses pengolahan yang memenuhi syarat kesehatan dan dapat langsung diminum.\n3. Air Baku untuk Air Minum, yang selanjutnya disebut Air Baku, adalah air yang dapat berasal dari sumber air permukaan, cekungan air tanah dan/atau air hujan yang memenuhi baku mutu tertentu sebagai air baku untuk air minum.\n4. Penyelenggaraan SPAM adalah serangkaian kegiatan dalam melaksanakan pengembangan dan pengelolaan sarana dan prasarana yang mengikuti proses dasar manajemen untuk penyediaan Air Minum kepada masyarakat."
+                    },
+                    {
+                        bab: "BAB II - PENYELENGGARAAN SPAM",
+                        pasal_number: "Pasal 10",
+                        page: 8,
+                        content: "(1) SPAM dapat diselenggarakan melalui:\na. SPAM jaringan perpipaan; dan/atau\nb. SPAM bukan jaringan perpipaan.\n(2) SPAM jaringan perpipaan sebagaimana dimaksud pada ayat (1) huruf a dapat meliputi unit air baku, unit produksi, unit distribusi, dan unit pelayanan."
+                    },
+                    {
+                        bab: "BAB IV - HAK DAN KEWAJIBAN",
+                        pasal_number: "Pasal 42",
+                        page: 25,
+                        content: "(1) Setiap Pelanggan berhak:\na. memperoleh pelayanan Air Minum yang memenuhi standar kualitas, kuantitas, dan kontinuitas sesuai ketentuan;\nb. memperoleh informasi mengenai tarif dan struktur pembiayaan Air Minum;\nc. mengajukan keluhan dan memperoleh tanggapan atas keluhan pelayanan Air Minum.\n(2) Setiap Pelanggan wajib:\na. membayar tagihan air tepat waktu;\nb. memelihara instalasi pipa dinas dan meter air di persilnya;\nc. tidak melakukan penyambungan liar atau perusakan segel meter air."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "Undang-Undang Dasar Negara Republik Indonesia Tahun 1945",
+                short_title: "UUD 1945",
+                doc_type: "UU",
+                filename: "UUD_1945.pdf",
+                articles: [
+                    {
+                        bab: "BAB XIV - PEREKONOMIAN NASIONAL DAN KESEJAHTERAAN SOSIAL",
+                        pasal_number: "Pasal 33 ayat (3)",
+                        page: 1,
+                        content: "Bumi dan air dan kekayaan alam yang terkandung di dalamnya dikuasai oleh negara dan dipergunakan untuk sebesar-besar kemakmuran rakyat."
+                    }
+                ]
+            }
+        ];
+
+        // State Management
+        let documents = loadDocuments();
+        let currentDocType = "Semua";
+        let currentDocId = "";
+        let currentModalArticle = null;
+
+        function loadDocuments() {
+            const saved = localStorage.getItem("kitab_air_user_docs");
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    return [...INITIAL_DOCS, ...parsed];
+                } catch(e) {
+                    return [...INITIAL_DOCS];
+                }
+            }
+            return [...INITIAL_DOCS];
+        }
+
+        function saveCustomDocuments(customDocs) {
+            localStorage.setItem("kitab_air_user_docs", JSON.stringify(customDocs));
+        }
+
+        // DOM elements
+        const searchInput = document.getElementById("searchInput");
+        const btnClearSearch = document.getElementById("btnClearSearch");
+        const resultsContainer = document.getElementById("resultsContainer");
+        const emptyState = document.getElementById("emptyState");
+        const resultsCount = document.getElementById("resultsCount");
+        const filterPills = document.querySelectorAll(".filter-pill");
+        const filterDocSelect = document.getElementById("filterDocSelect");
+        const statDocCount = document.getElementById("statDocCount");
+        const statArticleCount = document.getElementById("statArticleCount");
+
+        // Modals
+        const docsModal = document.getElementById("docsModal");
+        const btnOpenDocs = document.getElementById("btnOpenDocs");
+        const btnCloseDocsModal = document.getElementById("btnCloseDocsModal");
+        const btnCloseDocsModal2 = document.getElementById("btnCloseDocsModal2");
+        const btnEmptyUpload = document.getElementById("btnEmptyUpload");
+        const docsTableBody = document.getElementById("docsTableBody");
+        const pdfFileInput = document.getElementById("pdfFileInput");
+        const uploadStatusBox = document.getElementById("uploadStatusBox");
+        const uploadStatusText = document.getElementById("uploadStatusText");
+        const uploadStatusIcon = document.getElementById("uploadStatusIcon");
+
+        const articleModal = document.getElementById("articleModal");
+        const btnCloseArticleModal = document.getElementById("btnCloseArticleModal");
+        const modalDocBadge = document.getElementById("modalDocBadge");
+        const modalPasalTitle = document.getElementById("modalPasalTitle");
+        const modalDocTitle = document.getElementById("modalDocTitle");
+        const modalBabTitle = document.getElementById("modalBabTitle");
+        const modalContent = document.getElementById("modalContent");
+        const modalPageInfo = document.getElementById("modalPageInfo");
+        const btnCopyModalPasal = document.getElementById("btnCopyModalPasal");
+        const toast = document.getElementById("toast");
+        const toastMsg = document.getElementById("toastMsg");
+
+        // Initialize
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            updateDocStatsAndFilters();
+            performSearch();
+
+            searchInput.addEventListener("input", onSearchInput);
+            btnClearSearch.addEventListener("click", clearSearch);
+
+            filterPills.forEach(pill => {
+                pill.addEventListener("click", () => {
+                    filterPills.forEach(p => {
+                        p.classList.remove("active", "bg-sky-600", "text-white");
+                        p.classList.add("bg-white", "text-slate-700", "hover:bg-slate-100");
+                    });
+                    pill.classList.add("active", "bg-sky-600", "text-white");
+                    pill.classList.remove("bg-white", "text-slate-700", "hover:bg-slate-100");
+                    currentDocType = pill.getAttribute("data-type");
+                    performSearch();
+                });
+            });
+
+            filterDocSelect.addEventListener("change", (e) => {
+                currentDocId = e.target.value;
+                performSearch();
+            });
+
+            document.querySelectorAll(".quick-tag").forEach(tag => {
+                tag.addEventListener("click", () => {
+                    searchInput.value = tag.textContent.trim();
+                    btnClearSearch.classList.remove("hidden");
+                    performSearch();
+                    searchInput.focus();
+                });
+            });
+
+            btnOpenDocs.addEventListener("click", () => {
+                docsModal.classList.remove("hidden");
+                uploadStatusBox.classList.add("hidden");
+                renderDocsTable();
+            });
+            btnEmptyUpload.addEventListener("click", () => {
+                docsModal.classList.remove("hidden");
+                renderDocsTable();
+            });
+            btnCloseDocsModal.addEventListener("click", () => docsModal.classList.add("hidden"));
+            btnCloseDocsModal2.addEventListener("click", () => docsModal.classList.add("hidden"));
+
+            btnCloseArticleModal.addEventListener("click", () => articleModal.classList.add("hidden"));
+            btnCopyModalPasal.addEventListener("click", copyModalPasal);
+
+            pdfFileInput.addEventListener("change", handlePdfUpload);
+        });
+
+        function onSearchInput(e) {
+            if (e.target.value.trim().length > 0) {
+                btnClearSearch.classList.remove("hidden");
+            } else {
+                btnClearSearch.classList.add("hidden");
+            }
+            performSearch();
+        }
+
+        function clearSearch() {
+            searchInput.value = "";
+            btnClearSearch.classList.add("hidden");
+            performSearch();
+            searchInput.focus();
+        }
+
+        function updateDocStatsAndFilters() {
+            statDocCount.textContent = documents.length;
+            let totalArticles = 0;
+            documents.forEach(d => totalArticles += (d.articles ? d.articles.length : 0));
+            statArticleCount.textContent = totalArticles;
+
+            filterDocSelect.innerHTML = `<option value="">Semua Dokumen</option>`;
+            documents.forEach(doc => {
+                const opt = document.createElement("option");
+                opt.value = doc.id;
+                opt.textContent = `${doc.short_title || doc.title} (${doc.articles ? doc.articles.length : 0} pasal)`;
+                filterDocSelect.appendChild(opt);
+            });
+        }
+
+        // Instant Client-side Full-Text Search
+        function performSearch() {
+            const query = searchInput.value.trim().toLowerCase();
+            const tokens = query.split(/\s+/).filter(t => t.length > 0);
+
+            let allArticles = [];
+            documents.forEach(doc => {
+                if (currentDocId && doc.id != currentDocId) return;
+                if (currentDocType !== "Semua" && doc.doc_type !== currentDocType) return;
+
+                if (doc.articles) {
+                    doc.articles.forEach(art => {
+                        allArticles.push({
+                            ...art,
+                            doc_id: doc.id,
+                            doc_title: doc.title,
+                            short_title: doc.short_title,
+                            doc_type: doc.doc_type,
+                            filename: doc.filename
+                        });
+                    });
+                }
+            });
+
+            let matched = [];
+            if (tokens.length === 0) {
+                matched = allArticles;
+            } else {
+                allArticles.forEach(item => {
+                    const contentLower = item.content.toLowerCase();
+                    const pasalLower = item.pasal_number.toLowerCase();
+                    const babLower = (item.bab || "").toLowerCase();
+                    const docLower = item.doc_title.toLowerCase();
+
+                    // Check if all tokens match anywhere
+                    let matchCount = 0;
+                    tokens.forEach(tok => {
+                        if (contentLower.includes(tok) || pasalLower.includes(tok) || babLower.includes(tok) || docLower.includes(tok)) {
+                            matchCount++;
+                        }
+                    });
+
+                    if (matchCount === tokens.length) {
+                        let score = 0;
+                        tokens.forEach(tok => {
+                            if (pasalLower.includes(tok)) score += 30;
+                            if (contentLower.includes(tok)) score += 10;
+                            if (babLower.includes(tok)) score += 5;
+                        });
+                        matched.push({ item, score });
+                    }
+                });
+
+                matched.sort((a, b) => b.score - a.score);
+                matched = matched.map(m => m.item);
+            }
+
+            renderResults(matched, tokens, query);
+        }
+
+        function renderResults(results, tokens, query) {
+            resultsContainer.innerHTML = "";
+
+            if (results.length === 0) {
+                resultsCount.textContent = "0 hasil ditemukan";
+                emptyState.classList.remove("hidden");
+                return;
+            }
+
+            emptyState.classList.add("hidden");
+            resultsCount.innerHTML = `Ditemukan <strong>${results.length}</strong> pasal / aturan terkait${query ? ` untuk "<em>${escapeHtml(query)}</em>"` : ""}`;
+
+            results.forEach(item => {
+                const card = document.createElement("div");
+                card.className = "result-card bg-white rounded-xl border border-slate-200 p-5 shadow-xs hover:border-sky-300";
+
+                let badgeColor = "bg-sky-100 text-sky-800 border-sky-200";
+                if (item.doc_type === "PP") badgeColor = "bg-emerald-100 text-emerald-800 border-emerald-200";
+                else if (item.doc_type === "Perpres") badgeColor = "bg-purple-100 text-purple-800 border-purple-200";
+                else if (item.doc_type === "Permen") badgeColor = "bg-amber-100 text-amber-800 border-amber-200";
+
+                const snippetHtml = createSnippet(item.content, tokens);
+
+                card.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2 mb-1">
+                                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${badgeColor}">
+                                    ${item.doc_type}
+                                </span>
+                                <span class="text-xs font-semibold text-slate-800">
+                                    ${escapeHtml(item.short_title || item.doc_title)}
+                                </span>
+                                <span class="text-xs text-slate-400">•</span>
+                                <span class="text-xs text-slate-500 font-medium">
+                                    ${escapeHtml(item.bab || "")}
+                                </span>
+                            </div>
+                            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                <span class="text-sky-700">${highlightText(item.pasal_number, tokens)}</span>
+                            </h3>
+                        </div>
+
+                        <div class="flex items-center gap-2 self-start">
+                            <span class="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                                Hal. ${item.page || 1}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="text-sm text-slate-700 leading-relaxed mb-4 pl-3 border-l-2 border-sky-400 bg-slate-50/50 py-1.5 rounded-r">
+                        ${snippetHtml}
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                        <p class="text-slate-400 truncate max-w-sm" title="${escapeHtml(item.doc_title)}">
+                            ${escapeHtml(item.doc_title)}
+                        </p>
+
+                        <div class="flex items-center gap-2">
+                            <button class="btn-copy inline-flex items-center gap-1.5 text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 font-medium px-2.5 py-1.5 rounded-lg transition" title="Salin teks pasal">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span>Salin</span>
+                            </button>
+                            <button class="btn-view inline-flex items-center gap-1.5 bg-sky-600 hover:bg-sky-700 text-white font-medium px-3 py-1.5 rounded-lg transition shadow-2xs">
+                                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                <span>Lihat Lengkap</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                card.querySelector(".btn-view").addEventListener("click", () => openArticleModal(item, tokens));
+                card.querySelector(".btn-copy").addEventListener("click", () => copyCitation(item));
+
+                resultsContainer.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        function highlightText(text, tokens) {
+            let safe = escapeHtml(text);
+            if (!tokens || tokens.length === 0) return safe;
+
+            tokens.forEach(tok => {
+                if (tok.length > 1) {
+                    const reg = new RegExp(`(${escapeRegExp(tok)})`, 'gi');
+                    safe = safe.replace(reg, '<mark>$1</mark>');
+                }
+            });
+            return safe;
+        }
+
+        function createSnippet(text, tokens) {
+            if (!tokens || tokens.length === 0) {
+                return escapeHtml(text.slice(0, 240)) + (text.length > 240 ? "..." : "");
+            }
+
+            const lower = text.toLowerCase();
+            let firstIdx = -1;
+            tokens.forEach(tok => {
+                const idx = lower.indexOf(tok);
+                if (idx !== -1 && (firstIdx === -1 || idx < firstIdx)) {
+                    firstIdx = idx;
+                }
+            });
+
+            if (firstIdx === -1) {
+                return escapeHtml(text.slice(0, 240)) + (text.length > 240 ? "..." : "");
+            }
+
+            const start = Math.max(0, firstIdx - 80);
+            const end = Math.min(text.length, firstIdx + 160);
+            const raw = (start > 0 ? "..." : "") + text.slice(start, end).trim() + (end < text.length ? "..." : "");
+            return highlightText(raw, tokens);
+        }
+
+        function openArticleModal(item, tokens) {
+            currentModalArticle = item;
+            modalDocBadge.textContent = item.doc_type;
+            modalPasalTitle.textContent = item.pasal_number;
+            modalDocTitle.textContent = item.doc_title;
+            modalBabTitle.textContent = item.bab || "";
+            modalContent.innerHTML = highlightText(item.content, tokens);
+            modalPageInfo.textContent = `Halaman ${item.page || 1} • Dokumen: ${item.filename || item.short_title}`;
+            articleModal.classList.remove("hidden");
+            lucide.createIcons();
+        }
+
+        function copyModalPasal() {
+            if (currentModalArticle) copyCitation(currentModalArticle);
+        }
+
+        function copyCitation(item) {
+            const text = `[${item.pasal_number} - ${item.doc_title}]\n\n"${item.content}"`;
+            navigator.clipboard.writeText(text).then(() => {
+                showToast(`Bunyi ${item.pasal_number} berhasil disalin!`);
+            });
+        }
+
+        function showToast(msg) {
+            toastMsg.textContent = msg;
+            toast.classList.remove("hidden");
+            setTimeout(() => toast.classList.add("hidden"), 2500);
+        }
+
+        // In-Browser PDF Parsing with PDF.js
+        async function handlePdfUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            uploadStatusBox.className = "p-4 rounded-xl text-xs flex items-center gap-3 bg-sky-50 border border-sky-200 text-sky-900";
+            uploadStatusBox.classList.remove("hidden");
+            uploadStatusIcon.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 text-sky-600 animate-spin"></i>`;
+            uploadStatusText.textContent = `Sedang mengekstrak teks PDF langsung di browser...`;
+            lucide.createIcons();
+
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                let fullText = "";
+                let pages = [];
+
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const textContent = await page.getTextContent();
+                    const pageText = textContent.items.map(item => item.str).join(" ");
+                    pages.push({ pageNum: i, text: pageText });
+                    fullText += "\n" + pageText;
+                }
+
+                // Detect metadata
+                let docType = "UU";
+                if (/PERATURAN PEMERINTAH/i.test(fullText)) docType = "PP";
+                else if (/PERATURAN PRESIDEN/i.test(fullText)) docType = "Perpres";
+                else if (/PERATURAN MENTERI/i.test(fullText)) docType = "Permen";
+                else if (/PERATURAN DAERAH/i.test(fullText)) docType = "Perda";
+
+                const cleanName = file.name.replace(/\.pdf$/i, "").replace(/_/g, " ");
+
+                // Parse into articles
+                let articles = [];
+                const lines = fullText.split("\n");
+                let currentPasal = null;
+                let currentContent = [];
+                let currentBab = "KETENTUAN UMUM";
+
+                const pasalRegex = /Pasal\s+(\d+[A-Za-z]?)\b/i;
+                const babRegex = /BAB\s+([IVXLCDM\d]+)/i;
+
+                pages.forEach(p => {
+                    const pLines = p.text.split(/(?=Pasal\s+\d+|BAB\s+[IVXLCDM\d]+)/i);
+                    pLines.forEach(chunk => {
+                        const bMatch = chunk.match(babRegex);
+                        if (bMatch) currentBab = bMatch[0];
+
+                        const pMatch = chunk.match(pasalRegex);
+                        if (pMatch) {
+                            if (currentPasal) {
+                                articles.push({
+                                    bab: currentBab,
+                                    pasal_number: currentPasal,
+                                    content: currentContent.join(" ").trim(),
+                                    page: p.pageNum
+                                });
+                            }
+                            currentPasal = pMatch[0];
+                            currentContent = [chunk.replace(pMatch[0], "").trim()];
+                        } else if (currentPasal) {
+                            currentContent.push(chunk.trim());
+                        }
+                    });
+                });
+
+                if (currentPasal) {
+                    articles.push({
+                        bab: currentBab,
+                        pasal_number: currentPasal,
+                        content: currentContent.join(" ").trim(),
+                        page: pages.length
+                    });
+                }
+
+                if (articles.length === 0) {
+                    // Fallback to per-page chunk
+                    pages.forEach(p => {
+                        articles.push({
+                            bab: `Halaman ${p.pageNum}`,
+                            pasal_number: `Hal. ${p.pageNum}`,
+                            content: p.text.trim(),
+                            page: p.pageNum
+                        });
+                    });
+                }
+
+                const newDoc = {
+                    id: Date.now(),
+                    title: cleanName,
+                    short_title: cleanName.slice(0, 30),
+                    doc_type: docType,
+                    filename: file.name,
+                    articles: articles
+                };
+
+                // Save to localStorage
+                const saved = localStorage.getItem("kitab_air_user_docs");
+                const customDocs = saved ? JSON.parse(saved) : [];
+                customDocs.push(newDoc);
+                saveCustomDocuments(customDocs);
+
+                documents = loadDocuments();
+                updateDocStatsAndFilters();
+                renderDocsTable();
+                performSearch();
+
+                uploadStatusBox.className = "p-4 rounded-xl text-xs flex items-center gap-3 bg-emerald-50 border border-emerald-200 text-emerald-900";
+                uploadStatusIcon.innerHTML = `<i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i>`;
+                uploadStatusText.textContent = `Sukses! Berhasil mengekstrak ${articles.length} pasal dari ${pdf.numPages} halaman.`;
+            } catch (err) {
+                uploadStatusBox.className = "p-4 rounded-xl text-xs flex items-center gap-3 bg-red-50 border border-red-200 text-red-900";
+                uploadStatusIcon.innerHTML = `<i data-lucide="alert-triangle" class="w-5 h-5 text-red-600"></i>`;
+                uploadStatusText.textContent = `Gagal membaca file PDF: ${err.message}`;
+            } finally {
+                pdfFileInput.value = "";
+                lucide.createIcons();
+            }
+        }
+
+        function renderDocsTable() {
+            docsTableBody.innerHTML = "";
+            documents.forEach(doc => {
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-slate-50 transition";
+                const isCustom = doc.id > 10;
+                tr.innerHTML = `
+                    <td class="p-3">
+                        <div class="font-semibold text-slate-900">${escapeHtml(doc.title)}</div>
+                        <div class="text-[11px] text-slate-400">${escapeHtml(doc.filename || "")}</div>
+                    </td>
+                    <td class="p-3">
+                        <span class="px-2 py-0.5 rounded font-semibold text-[11px] bg-slate-100 text-slate-700">
+                            ${doc.doc_type}
+                        </span>
+                    </td>
+                    <td class="p-3 font-semibold text-sky-700">${doc.articles ? doc.articles.length : 0} Pasal</td>
+                    <td class="p-3 text-right">
+                        ${isCustom ? `
+                            <button class="btn-del text-red-600 hover:text-red-800 p-1" title="Hapus Dokumen">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        ` : `<span class="text-[11px] text-slate-400">Bawaan</span>`}
+                    </td>
+                `;
+
+                if (isCustom) {
+                    tr.querySelector(".btn-del").addEventListener("click", () => {
+                        if (confirm(`Hapus dokumen "${doc.title}"?`)) {
+                            const saved = localStorage.getItem("kitab_air_user_docs");
+                            if (saved) {
+                                const customDocs = JSON.parse(saved).filter(d => d.id !== doc.id);
+                                saveCustomDocuments(customDocs);
+                                documents = loadDocuments();
+                                updateDocStatsAndFilters();
+                                renderDocsTable();
+                                performSearch();
+                            }
+                        }
+                    });
+                }
+
+                docsTableBody.appendChild(tr);
+            });
+            lucide.createIcons();
+        }
+
+        function escapeHtml(text) {
+            if (!text) return "";
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        function escapeRegExp(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+    </script>
+</body>
+</html>
