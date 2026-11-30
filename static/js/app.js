@@ -125,6 +125,27 @@ function clearSearch() {
 // Perform search request
 async function performSearch() {
     currentQuery = searchInput.value.trim();
+
+    // Jika belum ada ketikan pencarian, kosongkan hasil
+    if (!currentQuery) {
+        resultsContainer.innerHTML = `
+            <div class="text-center py-16 px-4 bg-white rounded-2xl border border-slate-200 shadow-2xs">
+                <div class="w-16 h-16 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center mx-auto mb-4 border border-sky-100">
+                    <i data-lucide="search" class="w-8 h-8"></i>
+                </div>
+                <h3 class="text-base font-bold text-slate-800 mb-1">Mulai Pencarian Aturan</h3>
+                <p class="text-xs text-slate-500 max-w-md mx-auto">
+                    Ketik kata kunci, masalah, atau nomor pasal di kolom pencarian di atas untuk langsung menampilkan aturan dan pasal terkait.
+                </p>
+            </div>
+        `;
+        resultsCount.textContent = "Ketik kata kunci untuk mencari aturan";
+        emptyState.classList.add("hidden");
+        searchSpinner.classList.add("hidden");
+        lucide.createIcons();
+        return;
+    }
+
     searchSpinner.classList.remove("hidden");
 
     let url = `/api/search?q=${encodeURIComponent(currentQuery)}`;
