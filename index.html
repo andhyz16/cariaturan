@@ -360,12 +360,64 @@
                             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                             <span>Salin Bunyi Pasal</span>
                         </button>
-                        <a id="modalPdfLink" href="#" target="_blank" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-medium transition">
-                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                            <span>Buka PDF</span>
-                        </a>
+                        <button id="modalPdfBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium transition shadow-2xs">
+                            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                            <span>Buka PDF di Halaman Ini</span>
+                        </button>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: In-App PDF Viewer (Render Halaman Presisi Langsung di Browser) -->
+    <div id="pdfViewerModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full h-[95vh] flex flex-col overflow-hidden">
+            <!-- Header Toolbar -->
+            <div class="px-4 sm:px-6 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50">
+                <div class="flex items-center gap-2 max-w-md truncate">
+                    <i data-lucide="file-text" class="w-5 h-5 text-emerald-600 shrink-0"></i>
+                    <div class="truncate">
+                        <h4 id="pdfViewerTitle" class="font-bold text-slate-900 text-xs sm:text-sm truncate">Pratinjau PDF</h4>
+                        <p class="text-[11px] text-slate-500">Membuka langsung naskah resmi di lembar terkait</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Controls -->
+                <div class="flex items-center gap-2">
+                    <button id="btnPdfPrev" class="px-2.5 py-1 text-xs font-semibold bg-white border border-slate-200 rounded-lg hover:bg-slate-100 transition shadow-2xs">
+                        ◀ Sebelumnya
+                    </button>
+                    <span id="pdfPageNumDisplay" class="text-xs font-bold text-slate-800 bg-sky-50 px-3 py-1 rounded-lg border border-sky-200">
+                        Hal. 1 / 1
+                    </span>
+                    <button id="btnPdfNext" class="px-2.5 py-1 text-xs font-semibold bg-white border border-slate-200 rounded-lg hover:bg-slate-100 transition shadow-2xs">
+                        Berikutnya ▶
+                    </button>
+                </div>
+
+                <!-- Action Controls -->
+                <div class="flex items-center gap-2">
+                    <a id="btnPdfExternal" href="#" target="_blank" class="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition" title="Buka di tab browser baru">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Tab Baru</span>
+                    </a>
+                    <button id="btnClosePdfViewer" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-200 transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Canvas Container -->
+            <div class="flex-1 overflow-auto bg-slate-800 p-4 flex items-center justify-center relative" id="pdfCanvasContainer">
+                <div id="pdfViewerLoader" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/60 text-white gap-2 z-10 hidden">
+                    <i data-lucide="loader-2" class="w-8 h-8 animate-spin text-sky-400"></i>
+                    <span class="text-xs font-medium">Memuat halaman PDF...</span>
+                </div>
+                <canvas id="pdfCanvas" class="shadow-2xl rounded border border-slate-700 max-w-full"></canvas>
+            </div>
+        </div>
+    </div>
             </div>
         </div>
     </div>
@@ -584,6 +636,10 @@
             btnCloseArticleModal.addEventListener("click", () => articleModal.classList.add("hidden"));
             btnCopyModalPasal.addEventListener("click", copyModalPasal);
 
+            btnPdfPrev.addEventListener("click", () => renderViewerPage(currentPdfPage - 1));
+            btnPdfNext.addEventListener("click", () => renderViewerPage(currentPdfPage + 1));
+            btnClosePdfViewer.addEventListener("click", () => pdfViewerModal.classList.add("hidden"));
+
             pdfFileInput.addEventListener("change", handlePdfUpload);
         });
 
@@ -761,10 +817,10 @@
 
                         <div class="flex items-center gap-2">
                             ${pdfUrl ? `
-                                <a href="${pdfUrl}" target="_blank" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-3 py-1.5 rounded-lg transition shadow-2xs" title="Buka PDF langsung di Halaman ${pageNum}">
+                                <button class="btn-pdf-view inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-3 py-1.5 rounded-lg transition shadow-2xs" title="Lihat naskah PDF langsung di Halaman ${pageNum}">
                                     <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
                                     <span>Buka PDF (Hal. ${pageNum})</span>
-                                </a>
+                                </button>
                             ` : ''}
                             <button class="btn-copy inline-flex items-center gap-1.5 text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 font-medium px-2.5 py-1.5 rounded-lg transition" title="Salin teks pasal">
                                 <i data-lucide="copy" class="w-3.5 h-3.5"></i>
@@ -778,6 +834,9 @@
                     </div>
                 `;
 
+                if (pdfUrl && card.querySelector(".btn-pdf-view")) {
+                    card.querySelector(".btn-pdf-view").addEventListener("click", () => openPdfViewer(item.filename, pageNum, item.doc_title));
+                }
                 card.querySelector(".btn-view").addEventListener("click", () => openArticleModal(item, tokens));
                 card.querySelector(".btn-copy").addEventListener("click", () => copyCitation(item));
 
@@ -834,15 +893,86 @@
             modalContent.innerHTML = highlightText(item.content, tokens);
             modalPageInfo.innerHTML = `<strong>📖 Halaman ${pageNum}</strong> • Dokumen: <em>${escapeHtml(item.filename || item.short_title)}</em>`;
 
-            const modalPdfBtn = document.getElementById("modalPdfLink");
-            if (modalPdfBtn && item.filename) {
-                modalPdfBtn.href = `storage/uploads/${encodeURIComponent(item.filename)}#page=${pageNum}`;
-                modalPdfBtn.innerHTML = `<i data-lucide="external-link" class="w-4 h-4"></i> Buka PDF Langsung di Halaman ${pageNum}`;
-                modalPdfBtn.classList.remove("hidden");
+            const modalPdfBtn = document.getElementById("modalPdfBtn");
+            if (modalPdfBtn) {
+                if (item.filename) {
+                    modalPdfBtn.onclick = () => openPdfViewer(item.filename, pageNum, item.doc_title);
+                    modalPdfBtn.classList.remove("hidden");
+                } else {
+                    modalPdfBtn.classList.add("hidden");
+                }
             }
 
             articleModal.classList.remove("hidden");
             lucide.createIcons();
+        }
+
+        // PDF In-App Viewer State & Logic
+        let currentPdfDoc = null;
+        let currentPdfPage = 1;
+        let currentPdfFilename = "";
+
+        const pdfViewerModal = document.getElementById("pdfViewerModal");
+        const pdfViewerTitle = document.getElementById("pdfViewerTitle");
+        const pdfPageNumDisplay = document.getElementById("pdfPageNumDisplay");
+        const pdfViewerLoader = document.getElementById("pdfViewerLoader");
+        const pdfCanvas = document.getElementById("pdfCanvas");
+        const btnPdfPrev = document.getElementById("btnPdfPrev");
+        const btnPdfNext = document.getElementById("btnPdfNext");
+        const btnPdfExternal = document.getElementById("btnPdfExternal");
+        const btnClosePdfViewer = document.getElementById("btnClosePdfViewer");
+
+        async function openPdfViewer(filename, targetPage, title) {
+            if (!filename) {
+                alert("File PDF belum tersedia.");
+                return;
+            }
+
+            currentPdfFilename = filename;
+            currentPdfPage = parseInt(targetPage) || 1;
+            pdfViewerTitle.textContent = title || filename;
+            pdfViewerModal.classList.remove("hidden");
+            pdfViewerLoader.classList.remove("hidden");
+
+            const pdfUrl = `storage/uploads/${encodeURIComponent(filename)}`;
+            btnPdfExternal.href = `${pdfUrl}#page=${currentPdfPage}`;
+
+            try {
+                currentPdfDoc = await pdfjsLib.getDocument(pdfUrl).promise;
+                renderViewerPage(currentPdfPage);
+            } catch (err) {
+                console.error("Gagal memuat PDF:", err);
+                pdfViewerLoader.classList.add("hidden");
+                window.open(`${pdfUrl}#page=${currentPdfPage}`, '_blank');
+            }
+        }
+
+        async function renderViewerPage(pageNum) {
+            if (!currentPdfDoc) return;
+            pdfViewerLoader.classList.remove("hidden");
+            
+            pageNum = Math.max(1, Math.min(pageNum, currentPdfDoc.numPages));
+            currentPdfPage = pageNum;
+            pdfPageNumDisplay.textContent = `Hal. ${pageNum} / ${currentPdfDoc.numPages}`;
+            btnPdfExternal.href = `storage/uploads/${encodeURIComponent(currentPdfFilename)}#page=${pageNum}`;
+
+            try {
+                const page = await currentPdfDoc.getPage(pageNum);
+                const viewport = page.getViewport({ scale: 1.5 });
+
+                pdfCanvas.height = viewport.height;
+                pdfCanvas.width = viewport.width;
+
+                const renderContext = {
+                    canvasContext: pdfCanvas.getContext('2d'),
+                    viewport: viewport
+                };
+                await page.render(renderContext).promise;
+            } catch (err) {
+                console.error("Error render canvas:", err);
+            } finally {
+                pdfViewerLoader.classList.add("hidden");
+            }
         }
 
         function copyModalPasal() {

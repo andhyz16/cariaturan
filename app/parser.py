@@ -63,25 +63,33 @@ def detect_metadata_from_text(all_text: str, filename: str) -> Dict[str, Any]:
         "number_year": number_year,
     }
 
+def clean_pasal_number(raw_num: str) -> str:
+    """Cleans OCR artifacts like '1 1' -> '11', '2O' -> '20'"""
+    cleaned = raw_num.replace(" ", "")
+    # replace letter O with 0 if surrounded by digits
+    cleaned = re.sub(r'(\d)O', r'\g<1>0', cleaned)
+    cleaned = re.sub(r'O(\d)', r'0\g<1>', cleaned)
+    if cleaned.endswith("O") and len(cleaned) > 1 and cleaned[:-1].isdigit():
+        cleaned = cleaned[:-1] + "0"
+    return cleaned
+
 def parse_articles_from_pages(pages: List[Tuple[int, str]]) -> List[Dict[str, Any]]:
     articles = []
     current_bab = "KETENTUAN UMUM"
     current_pasal = None
     current_content = []
     pasal_page_start = 1
+    
+    seen_memutuskan = False
     is_penjelasan = False
 
-    # Regex for BAB (e.g. BAB I, BAB II KETENTUAN UMUM)
+    # Regex patterns
     bab_regex = re.compile(r"^\s*(BAB\s+[IVXLCDM\d]+[^\n]*)", re.IGNORECASE)
-    
-    # Regex for true Pasal header:
-    # 1. On its own line: "^Pasal 5$"
-    # 2. Or followed by capital letter / quote / parenthesis on same line: "^Pasal 5 (1)" or "^Pasal 5 Dalam..."
-    pasal_standalone_regex = re.compile(r"^\s*Pasal\s+([0-9]+[A-Za-z]?)\s*$", re.IGNORECASE)
-    pasal_inline_regex = re.compile(r"^\s*Pasal\s+([0-9]+[A-Za-z]?)\s+([A-Z\(].*)$", re.IGNORECASE)
-
-    # Words that indicate it's NOT a new Pasal header (e.g. reference inside sentence)
-    disqualify_prefixes = ("dalam", "pada", "sebagaimana", "dimaksud", "ketentuan", "dan", "atau", "serta", "atas", "merujuk", "mengingat", "menimbang")
+    pasal_alone_regex = re.compile(r"^\s*Pasal\s+([0-9O]+(?:\s+[0-9O]+)*[A-Za-z]?)\s*$", re.IGNORECASE)
+    pasal_inline_regex = re.compile(
+        r"^\s*Pasal\s+([0-9O]+(?:\s+[0-9O]+)*[A-Za-z]?)\s+(Dalam\s+(?:Undang|Peraturan)|\([0-9]+\)|(?:Setiap|Pemerintah|Pelaku|Menteri|Gubernur|Bupati|Pengelolaan|Pengaturan|Ruang|Sumber|[A-Z][a-z]+)\s+)", 
+        re.IGNORECASE
+    )
 
     for page_num, text in pages:
         lines = text.split("\n")
@@ -90,10 +98,22 @@ def parse_articles_from_pages(pages: List[Tuple[int, str]]) -> List[Dict[str, An
             raw_line = lines[i]
             line = raw_line.strip()
             
-            # Detect transition to PENJELASAN section
-            if "PENJELASAN ATAS" in line.upper():
-                is_penjelasan = True
-                current_bab = "PENJELASAN"
+            # Detect MEMUTUSKAN: Articles of the law strictly start after MEMUTUSKAN
+            if "MEMUTUSKAN" in line.upper():
+                seen_memutuskan = True
+                i += 1
+                continue
+
+            # Detect transition to PENJELASAN
+            if "PENJELASAN ATAS" in line.upper() or line.upper().startswith("PENJELASAN"):
+                if len(line) < 120:
+                    is_penjelasan = True
+                    current_bab = "PENJELASAN"
+
+            # If before MEMUTUSKAN, skip looking for articles (avoids "Mengingat Pasal 5 UUD", etc.)
+            if not seen_memutuskan and not is_penjelasan:
+                i += 1
+                continue
 
             # Detect BAB
             bab_match = bab_regex.match(line)
@@ -106,31 +126,31 @@ def parse_articles_from_pages(pages: List[Tuple[int, str]]) -> List[Dict[str, An
                 i += 1
                 continue
 
-            # Check if this line qualifies as a Pasal header
-            m_standalone = pasal_standalone_regex.match(line)
-            m_inline = pasal_inline_regex.match(line) if not m_standalone else None
+            # Check if this line is a true Pasal header
+            m_alone = pasal_alone_regex.match(line)
+            m_inline = pasal_inline_regex.match(line) if not m_alone else None
 
-            # Verify it's a valid header, not a continuation or reference
-            is_valid_header = False
-            matched_num = None
-            remainder_content = ""
+            is_valid = False
+            raw_num = None
+            remainder = ""
 
-            if m_standalone:
-                matched_num = m_standalone.group(1)
-                is_valid_header = True
+            if m_alone:
+                raw_num = m_alone.group(1)
+                is_valid = True
             elif m_inline:
-                # Check preceding line if it ended with a comma or preposition
+                # Disqualify if it's a cross-reference line (e.g. "Pasal 2 ayat (2) sebagaimana...")
                 prev_line = lines[i-1].strip().lower() if i > 0 else ""
-                if not any(prev_line.endswith(w) for w in (",", "dan", "atau", "dalam", "pada", "sebagaimana", "dimaksud", "pasal")):
-                    # Check if the line itself looks like a list item or citation
-                    matched_num = m_inline.group(1)
-                    remainder_content = m_inline.group(2).strip()
-                    # If it starts with citation words like "Pasal 18A, Pasal 18B...", reject
-                    if not re.search(r"^,\s*Pasal", remainder_content):
-                        is_valid_header = True
+                if not any(prev_line.endswith(w) for w in (",", "dan", "atau", "dalam", "pada", "sebagaimana", "dimaksud")):
+                    raw_num = m_inline.group(1)
+                    remainder = line[m_inline.end(1):].strip()
+                    # Check it's not starting with comma or citation
+                    if not remainder.startswith(",") and not remainder.lower().startswith("ayat") and not remainder.lower().startswith("huruf"):
+                        is_valid = True
 
-            if is_valid_header and matched_num:
-                # Save previous pasal if any
+            if is_valid and raw_num:
+                cleaned_num = clean_pasal_number(raw_num)
+                
+                # Save previous pasal
                 if current_pasal is not None:
                     pasal_text = "\n".join(current_content).strip()
                     if pasal_text:
@@ -143,9 +163,9 @@ def parse_articles_from_pages(pages: List[Tuple[int, str]]) -> List[Dict[str, An
                         })
                 
                 prefix = "Penjelasan " if is_penjelasan else ""
-                current_pasal = f"{prefix}Pasal {matched_num}"
+                current_pasal = f"{prefix}Pasal {cleaned_num}"
                 pasal_page_start = page_num
-                current_content = [remainder_content] if remainder_content else []
+                current_content = [remainder] if remainder else []
                 i += 1
                 continue
 
@@ -154,7 +174,7 @@ def parse_articles_from_pages(pages: List[Tuple[int, str]]) -> List[Dict[str, An
             
             i += 1
 
-    # Don't forget to add the last pasal
+    # Save last pasal
     if current_pasal is not None and current_content:
         pasal_text = "\n".join(current_content).strip()
         if pasal_text:
@@ -166,7 +186,7 @@ def parse_articles_from_pages(pages: List[Tuple[int, str]]) -> List[Dict[str, An
                 "page_end": pages[-1][0] if pages else pasal_page_start
             })
 
-    # Fallback: if no articles were found
+    # Fallback if no structured articles found (e.g. non-statutory circular)
     if not articles:
         for page_num, text in pages:
             clean_text = text.strip()
