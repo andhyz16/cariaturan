@@ -8,37 +8,28 @@ from app.parser import extract_text_from_pdf, detect_metadata_from_text, parse_a
 BASE_DIR = Path(__file__).resolve().parent
 UPLOAD_DIR = BASE_DIR / "storage" / "uploads"
 
-def index_all_uploads():
+def reindex_all():
     init_db()
     conn = get_connection()
     cursor = conn.cursor()
 
-    # Get already indexed filenames
-    cursor.execute("SELECT filename FROM documents")
-    indexed_files = set(r["filename"] for r in cursor.fetchall())
+    # Clear previous indexes
+    cursor.execute("DELETE FROM articles_fts")
+    cursor.execute("DELETE FROM articles")
+    cursor.execute("DELETE FROM documents")
+    conn.commit()
 
-    pdf_files = [f for f in UPLOAD_DIR.glob("*.pdf") if f.is_file()]
-    print(f"Total file PDF di folder uploads: {len(pdf_files)}")
-
-    new_indexed_count = 0
+    pdf_files = sorted([f for f in UPLOAD_DIR.glob("*.pdf") if f.is_file()])
+    print(f"Memproses {len(pdf_files)} file PDF dengan parser halaman presisi...")
 
     for pdf_path in pdf_files:
         filename = pdf_path.name
-        
-        # Check if already indexed in SQLite
-        cursor.execute("SELECT id, title, short_title, doc_type, filename FROM documents WHERE filename = ?", (filename,))
-        existing = cursor.fetchone()
-
-        if existing:
-            print(f"[-] Sudah terindeks: {filename}")
-            continue
-
-        print(f"\n[+] Sedang memproses: {filename} ({round(pdf_path.stat().st_size / (1024*1024), 2)} MB)...")
+        print(f"\n[+] Membaca: {filename} ...")
         start_t = time.time()
         try:
             pages = extract_text_from_pdf(str(pdf_path))
             if not pages:
-                print(f"    [!] Kosong atau tidak dapat diekstrak.")
+                print("    [!] Halaman kosong.")
                 continue
 
             first_pages_text = "\n".join([text for _, text in pages[:4]])
@@ -77,14 +68,13 @@ def index_all_uploads():
                 ))
 
             conn.commit()
-            new_indexed_count += 1
             elapsed = round(time.time() - start_t, 1)
-            print(f"    [OK] Selesai dalam {elapsed} detik: {len(articles)} pasal dari {len(pages)} halaman.")
+            print(f"    [OK] Selesai ({elapsed}s): {len(articles)} pasal dari {len(pages)} halaman.")
         except Exception as e:
             print(f"    [ERR] Gagal: {e}")
 
     conn.close()
-    print(f"\n=== Selesai! {new_indexed_count} file baru berhasil diindeks ke database. ===")
+    print("\n=== Re-indexing selesai dengan sukses! ===")
 
 if __name__ == "__main__":
-    index_all_uploads()
+    reindex_all()
