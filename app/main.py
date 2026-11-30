@@ -28,6 +28,11 @@ templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 def startup_event():
     init_db()
     seed_database_if_empty()
+    try:
+        from sync_uploads import index_all_uploads
+        index_all_uploads()
+    except Exception as e:
+        print("Auto-sync uploads warning:", e)
 
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request):

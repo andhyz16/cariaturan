@@ -446,17 +446,37 @@
         let currentDocId = "";
         let currentModalArticle = null;
 
-        function loadDocuments() {
+        async function fetchExternalData() {
+            try {
+                const res = await fetch("static/data.json");
+                if (res.ok) {
+                    const loadedDocs = await res.json();
+                    const customDocs = getCustomDocs();
+                    documents = [...loadedDocs, ...customDocs];
+                    updateDocStatsAndFilters();
+                    performSearch();
+                    console.log("Loaded all regulations from data.json:", documents.length, "documents");
+                }
+            } catch (err) {
+                console.log("Using embedded default documents", err);
+            }
+        }
+
+        function getCustomDocs() {
             const saved = localStorage.getItem("kitab_air_user_docs");
             if (saved) {
                 try {
-                    const parsed = JSON.parse(saved);
-                    return [...INITIAL_DOCS, ...parsed];
+                    return JSON.parse(saved);
                 } catch(e) {
-                    return [...INITIAL_DOCS];
+                    return [];
                 }
             }
-            return [...INITIAL_DOCS];
+            return [];
+        }
+
+        function loadDocuments() {
+            const customDocs = getCustomDocs();
+            return [...INITIAL_DOCS, ...customDocs];
         }
 
         function saveCustomDocuments(customDocs) {
@@ -503,6 +523,7 @@
             lucide.createIcons();
             updateDocStatsAndFilters();
             performSearch();
+            fetchExternalData();
 
             searchInput.addEventListener("input", onSearchInput);
             btnClearSearch.addEventListener("click", clearSearch);
