@@ -69,9 +69,9 @@
 
             <div class="flex items-center gap-3">
                 <div id="statsSummary" class="hidden sm:flex items-center gap-2 text-xs font-medium text-slate-600 bg-slate-100 py-1.5 px-3 rounded-lg border border-slate-200">
-                    <span class="flex items-center gap-1"><i data-lucide="book-open" class="w-3.5 h-3.5 text-sky-600"></i> <span id="statDocCount">3</span> Dokumen</span>
+                    <span class="flex items-center gap-1"><i data-lucide="book-open" class="w-3.5 h-3.5 text-sky-600"></i> <span id="statDocCount">8</span> Dokumen</span>
                     <span class="text-slate-300">•</span>
-                    <span class="flex items-center gap-1"><i data-lucide="file-text" class="w-3.5 h-3.5 text-sky-600"></i> <span id="statArticleCount">17</span> Pasal</span>
+                    <span class="flex items-center gap-1"><i data-lucide="file-text" class="w-3.5 h-3.5 text-sky-600"></i> <span id="statArticleCount">4.713</span> Pasal</span>
                 </div>
 
                 <button id="btnOpenDocs" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium py-2 px-3 sm:px-4 rounded-lg shadow-sm transition">
@@ -312,142 +312,12 @@
         <span id="toastMsg">Teks disalin ke clipboard</span>
     </div>
 
-    <!-- Embedded Initial Legal Dataset & Client Logic -->
+    <!-- Client Logic: 100% Real User Regulations -->
     <script>
-        const INITIAL_DOCS = [
-            {
-                id: 1,
-                title: "Undang-Undang Republik Indonesia Nomor 17 Tahun 2019 tentang Sumber Daya Air",
-                short_title: "UU No. 17/2019",
-                doc_type: "UU",
-                filename: "UU_Nomor_17_Tahun_2019.pdf",
-                articles: [
-                    {
-                        bab: "BAB I - KETENTUAN UMUM",
-                        pasal_number: "Pasal 1",
-                        page: 2,
-                        content: "Dalam Undang-Undang ini yang dimaksud dengan:\n1. Sumber Daya Air adalah air, sumber air, dan daya air yang terkandung di dalamnya.\n2. Air adalah semua air yang terdapat pada, di atas, ataupun di bawah permukaan tanah, termasuk dalam pengertian ini air permukaan, air tanah, air hujan, dan air laut yang berada di darat.\n3. Air Permukaan adalah semua air yang terdapat pada permukaan tanah.\n4. Air Tanah adalah air yang terdapat di dalam lapisan tanah atau batuan di bawah permukaan tanah.\n5. Pengelolaan Sumber Daya Air adalah upaya merencanakan, melaksanakan, memantau, dan mengevaluasi penyelenggaraan konservasi sumber daya air, pendayagunaan sumber daya air, dan pengendalian daya rusak air.\n6. Hak Rakyat atas Air adalah hak yang dijamin oleh negara kepada setiap orang untuk mendapatkan air bagi kebutuhan pokok sehari-hari guna memenuhi hidup yang sehat, bersih, dan produktif.\n7. Alokasi Air adalah pembagian dan penentuan pemanfaatan air untuk berbagai keperluan pengguna air pada wilayah sungai."
-                    },
-                    {
-                        bab: "BAB II - PENGUASAAN DAN HAK RAKYAT ATAS AIR",
-                        pasal_number: "Pasal 5",
-                        page: 6,
-                        content: "Sumber Daya Air dikuasai oleh negara dan dipergunakan untuk sebesar-besar kemakmuran rakyat."
-                    },
-                    {
-                        bab: "BAB II - PENGUASAAN DAN HAK RAKYAT ATAS AIR",
-                        pasal_number: "Pasal 6",
-                        page: 7,
-                        content: "(1) Negara menjamin hak rakyat atas air guna memenuhi kebutuhan pokok minimal sehari-hari bagi kehidupan yang sehat dan bersih dengan jumlah yang cukup, kualitas yang baik, aman, terjaga kesinambungannya, dan terjangkau.\n(2) Hak rakyat atas air sebagaimana dimaksud pada ayat (1) dijamin oleh Pemerintah Pusat dan/atau Pemerintah Daerah."
-                    },
-                    {
-                        bab: "BAB II - PENGUASAAN DAN HAK RAKYAT ATAS AIR",
-                        pasal_number: "Pasal 7",
-                        page: 8,
-                        content: "(1) Sumber Daya Air tidak dapat dimiliki dan/atau dikuasai oleh perseorangan, kelompok masyarakat, atau badan usaha.\n(2) Sumber Daya Air sebagaimana dimaksud pada ayat (1) dapat dimanfaatkan untuk kebutuhan pokok sehari-hari, pertanian rakyat, dan penggunaan sumber daya air untuk kebutuhan usaha dengan izin."
-                    },
-                    {
-                        bab: "BAB II - PENGUASAAN DAN HAK RAKYAT ATAS AIR",
-                        pasal_number: "Pasal 8",
-                        page: 8,
-                        content: "(1) Hak guna air terdiri atas hak guna pakai air dan hak guna usaha air.\n(2) Hak guna pakai air diperoleh tanpa izin untuk memenuhi kebutuhan pokok sehari-hari bagi perseorangan dan pertanian rakyat di dalam sistem irigasi yang sudah ada.\n(3) Hak guna pakai air memerlukan izin apabila penggunaan air mengubah kondisi alami sumber air atau ditujukan untuk pertanian rakyat di luar sistem irigasi yang sudah ada.\n(4) Hak guna usaha air memerlukan izin dari Pemerintah Pusat atau Pemerintah Daerah sesuai dengan kewenangannya."
-                    },
-                    {
-                        bab: "BAB III - TUGAS DAN WEWENANG",
-                        pasal_number: "Pasal 12",
-                        page: 10,
-                        content: "Pemerintah Pusat mempunyai tugas:\na. menyusun dan menetapkan kebijakan nasional Sumber Daya Air;\nb. menyusun pola pengelolaan Sumber Daya Air dan rencana pengelolaan Sumber Daya Air pada wilayah sungai lintas provinsi, wilayah sungai lintas negara, dan wilayah sungai strategis nasional;\nc. menetapkan dan mengelola kawasan suaka alam, kawasan pelestarian alam, serta zona pemanfaatan Sumber Daya Air."
-                    },
-                    {
-                        bab: "BAB IV - PENGELOLAAN SUMBER DAYA AIR (Konservasi)",
-                        pasal_number: "Pasal 24",
-                        page: 18,
-                        content: "(1) Konservasi Sumber Daya Air ditujukan untuk menjaga kelangsungan keberadaan daya dukung, daya tampung, dan fungsi Sumber Daya Air.\n(2) Konservasi Sumber Daya Air sebagaimana dimaksud pada ayat (1) dilakukan melalui kegiatan:\na. perlindungan dan pelestarian Sumber Daya Air;\nb. pengawetan air; dan\nc. pengelolaan kualitas air dan pengendalian pencemaran air."
-                    },
-                    {
-                        bab: "BAB IV - PENGELOLAAN SUMBER DAYA AIR (Konservasi)",
-                        pasal_number: "Pasal 27",
-                        page: 21,
-                        content: "(1) Pengendalian pencemaran air ditujukan untuk mempertahankan dan memulihkan kualitas air yang masuk dan yang berada pada Sumber Air.\n(2) Setiap orang, badan usaha, atau instansi dilarang membuang limbah atau bahan pencemar ke sumber air tanpa izin lingkungan atau melebihi baku mutu air yang ditetapkan."
-                    },
-                    {
-                        bab: "BAB IV - PENGELOLAAN SUMBER DAYA AIR (Pendayagunaan)",
-                        pasal_number: "Pasal 40",
-                        page: 29,
-                        content: "(1) Penggunaan Sumber Daya Air untuk kebutuhan usaha diselenggarakan dengan memperhatikan prinsip keadilan, kelestarian lingkungan, dan kepentingan umum.\n(2) Penggunaan Sumber Daya Air untuk kebutuhan usaha sebagaimana dimaksud pada ayat (1) dapat diberikan izin kepada:\na. badan usaha milik negara (BUMN);\nb. badan usaha milik daerah (BUMD);\nc. badan usaha milik desa;\nd. koperasi; atau\ne. badan usaha swasta dengan persyaratan ketat dan tidak mengorbankan hak rakyat atas air."
-                    },
-                    {
-                        bab: "BAB IV - PENGELOLAAN SUMBER DAYA AIR (Pendayagunaan)",
-                        pasal_number: "Pasal 46",
-                        page: 33,
-                        content: "(1) Pengambilan air tanah untuk kebutuhan usaha dan/atau non-usaha dalam jumlah tertentu wajib memiliki izin pengusahaan air tanah atau persetujuan penggunaan air tanah dari Pemerintah Pusat.\n(2) Pengambilan air tanah tanpa izin atau melebihi kuota debit yang diizinkan dapat dikenakan sanksi administratif dan/atau sanksi pidana sesuai ketentuan perundang-undangan."
-                    },
-                    {
-                        bab: "BAB VII - PERIZINAN",
-                        pasal_number: "Pasal 51",
-                        page: 37,
-                        content: "(1) Setiap Orang yang melakukan Penggunaan Sumber Daya Air untuk kebutuhan usaha wajib memiliki izin dari Pemerintah Pusat atau Pemerintah Daerah sesuai dengan kewenangannya.\n(2) Izin sebagaimana dimaksud pada ayat (1) tidak dapat dialihkan, disewakan, atau dipindahtangankan kepada pihak lain dalam bentuk apa pun.\n(3) Pelanggaran terhadap ketentuan pengalihan izin berakibat pada pencabutan izin secara sepihak oleh pemberi izin."
-                    },
-                    {
-                        bab: "BAB XII - KETENTUAN PIDANA",
-                        pasal_number: "Pasal 68",
-                        page: 45,
-                        content: "Setiap Orang yang dengan sengaja:\na. melakukan kegiatan yang mengakibatkan rusaknya Sumber Daya Air dan prasarananya; atau\nb. melakukan kegiatan yang mengakibatkan terganggunya upaya pengawetan air,\ndipidana dengan pidana penjara paling singkat 3 (tiga) tahun dan paling lama 9 (sembilan) tahun dan denda paling sedikit Rp5.000.000.000,00 (lima miliar rupiah) dan paling banyak Rp15.000.000.000,00 (lima belas miliar rupiah)."
-                    },
-                    {
-                        bab: "BAB XII - KETENTUAN PIDANA",
-                        pasal_number: "Pasal 70",
-                        page: 47,
-                        content: "Setiap Orang yang dengan sengaja menggunakan Sumber Daya Air untuk kebutuhan usaha tanpa izin sebagaimana dimaksud dalam Pasal 40 ayat (2) atau Pasal 51 ayat (1) dipidana dengan pidana penjara paling singkat 1 (satu) tahun dan paling lama 3 (tiga) tahun dan denda paling sedikit Rp1.000.000.000,00 (satu miliar rupiah) dan paling banyak Rp5.000.000.000,00 (lima miliar rupiah)."
-                    }
-                ]
-            },
-            {
-                id: 2,
-                title: "Peraturan Pemerintah Republik Indonesia Nomor 122 Tahun 2015 tentang Sistem Penyediaan Air Minum",
-                short_title: "PP No. 122/2015",
-                doc_type: "PP",
-                filename: "PP_Nomor_122_Tahun_2015.pdf",
-                articles: [
-                    {
-                        bab: "BAB I - KETENTUAN UMUM",
-                        pasal_number: "Pasal 1",
-                        page: 1,
-                        content: "Dalam Peraturan Pemerintah ini yang dimaksud dengan:\n1. Sistem Penyediaan Air Minum yang selanjutnya disingkat SPAM merupakan satu kesatuan sarana dan prasarana penyediaan Air Minum.\n2. Air Minum adalah air minum rumah tangga yang melalui proses pengolahan atau tanpa proses pengolahan yang memenuhi syarat kesehatan dan dapat langsung diminum.\n3. Air Baku untuk Air Minum, yang selanjutnya disebut Air Baku, adalah air yang dapat berasal dari sumber air permukaan, cekungan air tanah dan/atau air hujan yang memenuhi baku mutu tertentu sebagai air baku untuk air minum.\n4. Penyelenggaraan SPAM adalah serangkaian kegiatan dalam melaksanakan pengembangan dan pengelolaan sarana dan prasarana yang mengikuti proses dasar manajemen untuk penyediaan Air Minum kepada masyarakat."
-                    },
-                    {
-                        bab: "BAB II - PENYELENGGARAAN SPAM",
-                        pasal_number: "Pasal 10",
-                        page: 8,
-                        content: "(1) SPAM dapat diselenggarakan melalui:\na. SPAM jaringan perpipaan; dan/atau\nb. SPAM bukan jaringan perpipaan.\n(2) SPAM jaringan perpipaan sebagaimana dimaksud pada ayat (1) huruf a dapat meliputi unit air baku, unit produksi, unit distribusi, dan unit pelayanan."
-                    },
-                    {
-                        bab: "BAB IV - HAK DAN KEWAJIBAN",
-                        pasal_number: "Pasal 42",
-                        page: 25,
-                        content: "(1) Setiap Pelanggan berhak:\na. memperoleh pelayanan Air Minum yang memenuhi standar kualitas, kuantitas, dan kontinuitas sesuai ketentuan;\nb. memperoleh informasi mengenai tarif dan struktur pembiayaan Air Minum;\nc. mengajukan keluhan dan memperoleh tanggapan atas keluhan pelayanan Air Minum.\n(2) Setiap Pelanggan wajib:\na. membayar tagihan air tepat waktu;\nb. memelihara instalasi pipa dinas dan meter air di persilnya;\nc. tidak melakukan penyambungan liar atau perusakan segel meter air."
-                    }
-                ]
-            },
-            {
-                id: 3,
-                title: "Undang-Undang Dasar Negara Republik Indonesia Tahun 1945",
-                short_title: "UUD 1945",
-                doc_type: "UU",
-                filename: "UUD_1945.pdf",
-                articles: [
-                    {
-                        bab: "BAB XIV - PEREKONOMIAN NASIONAL DAN KESEJAHTERAAN SOSIAL",
-                        pasal_number: "Pasal 33 ayat (3)",
-                        page: 1,
-                        content: "Bumi dan air dan kekayaan alam yang terkandung di dalamnya dikuasai oleh negara dan dipergunakan untuk sebesar-besar kemakmuran rakyat."
-                    }
-                ]
-            }
-        ];
+        const INITIAL_DOCS = [];
 
         // State Management
-        let documents = loadDocuments();
+        let documents = [];
         let currentDocType = "Semua";
         let currentDocId = "";
         let currentModalArticle = null;
@@ -460,11 +330,10 @@
                     const customDocs = getCustomDocs();
                     documents = [...loadedDocs, ...customDocs];
                     updateDocStatsAndFilters();
-                    performSearch();
-                    console.log("Loaded all regulations from data.json:", documents.length, "documents");
+                    console.log("Loaded real regulations:", documents.length, "documents");
                 }
             } catch (err) {
-                console.log("Using embedded default documents", err);
+                console.log("Error loading static/data.json:", err);
             }
         }
 
@@ -481,8 +350,7 @@
         }
 
         function loadDocuments() {
-            const customDocs = getCustomDocs();
-            return [...INITIAL_DOCS, ...customDocs];
+            return getCustomDocs();
         }
 
         function saveCustomDocuments(customDocs) {
