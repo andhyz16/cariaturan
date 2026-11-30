@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+
+# Database
+storage/*.sqlite
+storage/*.sqlite3
+storage/*.db
+
+# Uploads (user uploaded PDFs)
+storage/uploads/*.pdf
+!storage/uploads/.gitkeep
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
