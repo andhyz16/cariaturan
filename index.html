@@ -74,9 +74,14 @@
                     <span class="flex items-center gap-1"><i data-lucide="file-text" class="w-3.5 h-3.5 text-sky-600"></i> <span id="statArticleCount">4.713</span> Pasal</span>
                 </div>
 
+                <button id="btnOpenCatalog" class="inline-flex items-center gap-2 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs sm:text-sm font-semibold py-2 px-3 sm:px-4 rounded-lg shadow-2xs transition">
+                    <i data-lucide="book-marked" class="w-4 h-4 text-sky-600"></i>
+                    <span>Daftar Aturan Tersedia (<span id="btnCatalogCount">8</span>)</span>
+                </button>
+
                 <button id="btnOpenDocs" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium py-2 px-3 sm:px-4 rounded-lg shadow-sm transition">
-                    <i data-lucide="folder-cog" class="w-4 h-4"></i>
-                    <span>Kelola Dokumen / Upload PDF</span>
+                    <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                    <span>Upload PDF Baru</span>
                 </button>
             </div>
         </div>
@@ -266,6 +271,65 @@
         </div>
     </div>
 
+    <!-- MODAL: Katalog Peraturan Tersedia (Anti-Duplikasi) -->
+    <div id="catalogModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="book-marked" class="w-5 h-5 text-sky-600"></i>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Katalog Peraturan yang Tersedia di Sistem</h3>
+                        <p class="text-xs text-slate-500">Periksa daftar ini sebelum menambah dokumen baru agar tidak terjadi duplikasi.</p>
+                    </div>
+                </div>
+                <button id="btnCloseCatalogModal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-200 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Search filter inside catalog -->
+            <div class="p-6 overflow-y-auto space-y-4 flex-1">
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <i data-lucide="filter" class="w-4 h-4"></i>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="catalogSearchInput" 
+                        placeholder="Saring daftar peraturan... (contoh: Air Tanah, Cipta Karya, 2026)" 
+                        class="w-full pl-9 pr-4 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    >
+                </div>
+
+                <div class="border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
+                    <table class="w-full text-left text-xs text-slate-600">
+                        <thead class="bg-slate-100 text-slate-800 font-semibold border-b border-slate-200">
+                            <tr>
+                                <th class="p-3 w-12 text-center">No</th>
+                                <th class="p-3">Judul & Nama Peraturan</th>
+                                <th class="p-3 w-28">Kategori</th>
+                                <th class="p-3 w-28 text-center">Jumlah Pasal</th>
+                                <th class="p-3 w-28 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="catalogTableBody" class="divide-y divide-slate-100 bg-white">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+                <span class="text-xs text-slate-500 flex items-center gap-1.5">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i> Proteksi Anti-Duplikasi Aktif
+                </span>
+                <button id="btnCloseCatalogModal2" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold py-2 px-4 rounded-lg transition">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL: Full Article Detail -->
     <div id="articleModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
         <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden">
@@ -302,6 +366,65 @@
                         </a>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Katalog Peraturan Tersedia (Anti-Duplikasi) -->
+    <div id="catalogModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="book-marked" class="w-5 h-5 text-sky-600"></i>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Katalog Peraturan yang Tersedia di Sistem</h3>
+                        <p class="text-xs text-slate-500">Periksa daftar ini sebelum menambah dokumen baru agar tidak terjadi duplikasi.</p>
+                    </div>
+                </div>
+                <button id="btnCloseCatalogModal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-200 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Search filter inside catalog -->
+            <div class="p-6 overflow-y-auto space-y-4 flex-1">
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <i data-lucide="filter" class="w-4 h-4"></i>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="catalogSearchInput" 
+                        placeholder="Saring daftar peraturan... (contoh: Air Tanah, Cipta Karya, 2026)" 
+                        class="w-full pl-9 pr-4 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    >
+                </div>
+
+                <div class="border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
+                    <table class="w-full text-left text-xs text-slate-600">
+                        <thead class="bg-slate-100 text-slate-800 font-semibold border-b border-slate-200">
+                            <tr>
+                                <th class="p-3 w-12 text-center">No</th>
+                                <th class="p-3">Judul & Nama Peraturan</th>
+                                <th class="p-3 w-28">Kategori</th>
+                                <th class="p-3 w-28 text-center">Jumlah Pasal</th>
+                                <th class="p-3 w-28 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="catalogTableBody" class="divide-y divide-slate-100 bg-white">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+                <span class="text-xs text-slate-500 flex items-center gap-1.5">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i> Proteksi Anti-Duplikasi Aktif
+                </span>
+                <button id="btnCloseCatalogModal2" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold py-2 px-4 rounded-lg transition">
+                    Tutup
+                </button>
             </div>
         </div>
     </div>
@@ -369,6 +492,14 @@
         const statArticleCount = document.getElementById("statArticleCount");
 
         // Modals
+        const catalogModal = document.getElementById("catalogModal");
+        const btnOpenCatalog = document.getElementById("btnOpenCatalog");
+        const btnCloseCatalogModal = document.getElementById("btnCloseCatalogModal");
+        const btnCloseCatalogModal2 = document.getElementById("btnCloseCatalogModal2");
+        const catalogSearchInput = document.getElementById("catalogSearchInput");
+        const catalogTableBody = document.getElementById("catalogTableBody");
+        const btnCatalogCount = document.getElementById("btnCatalogCount");
+
         const docsModal = document.getElementById("docsModal");
         const btnOpenDocs = document.getElementById("btnOpenDocs");
         const btnCloseDocsModal = document.getElementById("btnCloseDocsModal");
@@ -428,6 +559,15 @@
                     searchInput.focus();
                 });
             });
+
+            btnOpenCatalog.addEventListener("click", () => {
+                catalogModal.classList.remove("hidden");
+                catalogSearchInput.value = "";
+                renderCatalogTable();
+            });
+            btnCloseCatalogModal.addEventListener("click", () => catalogModal.classList.add("hidden"));
+            btnCloseCatalogModal2.addEventListener("click", () => catalogModal.classList.add("hidden"));
+            catalogSearchInput.addEventListener("input", (e) => renderCatalogTable(e.target.value));
 
             btnOpenDocs.addEventListener("click", () => {
                 docsModal.classList.remove("hidden");
@@ -723,10 +863,74 @@
             setTimeout(() => toast.classList.add("hidden"), 2500);
         }
 
+        function renderCatalogTable(filterText = "") {
+            catalogTableBody.innerHTML = "";
+            const lowerFilter = filterText.toLowerCase().trim();
+
+            let count = 0;
+            documents.forEach((doc, idx) => {
+                const matchTitle = doc.title.toLowerCase().includes(lowerFilter);
+                const matchType = (doc.doc_type || "").toLowerCase().includes(lowerFilter);
+                const matchFile = (doc.filename || "").toLowerCase().includes(lowerFilter);
+
+                if (lowerFilter && !matchTitle && !matchType && !matchFile) return;
+
+                count++;
+                let badgeColor = "bg-sky-100 text-sky-800 border-sky-200";
+                if (doc.doc_type === "PP") badgeColor = "bg-emerald-100 text-emerald-800 border-emerald-200";
+                else if (doc.doc_type === "Permen") badgeColor = "bg-amber-100 text-amber-800 border-amber-200";
+
+                const pasalCount = doc.articles ? doc.articles.length : 0;
+                const pdfLink = doc.filename ? `storage/uploads/${encodeURIComponent(doc.filename)}` : '#';
+
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-slate-50 transition";
+                tr.innerHTML = `
+                    <td class="p-3 text-center font-bold text-slate-400">${count}</td>
+                    <td class="p-3">
+                        <div class="font-bold text-slate-900 text-xs">${escapeHtml(doc.title)}</div>
+                        <div class="text-[11px] text-slate-400 font-mono mt-0.5">${escapeHtml(doc.filename || "-")}</div>
+                    </td>
+                    <td class="p-3">
+                        <span class="px-2.5 py-0.5 rounded-full font-bold text-[10px] border ${badgeColor}">
+                            ${doc.doc_type}
+                        </span>
+                    </td>
+                    <td class="p-3 text-center font-bold text-sky-700">${pasalCount}</td>
+                    <td class="p-3 text-center">
+                        <a href="${pdfLink}" target="_blank" class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-1 rounded-md transition">
+                            <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Buka PDF
+                        </a>
+                    </td>
+                `;
+                catalogTableBody.appendChild(tr);
+            });
+
+            if (count === 0) {
+                catalogTableBody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">Tidak ada peraturan yang cocok dengan pencarian katalog.</td></tr>`;
+            }
+
+            if (btnCatalogCount) btnCatalogCount.textContent = documents.length;
+            lucide.createIcons();
+        }
+
         // In-Browser PDF Parsing with PDF.js
         async function handlePdfUpload(e) {
             const file = e.target.files[0];
             if (!file) return;
+
+            // Anti-Duplikasi: Cek nama file apakah sudah terdaftar
+            const cleanFileName = file.name.trim().toLowerCase();
+            const isDuplicate = documents.some(d => (d.filename || "").trim().toLowerCase() === cleanFileName);
+            if (isDuplicate) {
+                uploadStatusBox.className = "p-4 rounded-xl text-xs flex items-center gap-3 bg-amber-50 border border-amber-300 text-amber-900";
+                uploadStatusBox.classList.remove("hidden");
+                uploadStatusIcon.innerHTML = `<i data-lucide="alert-circle" class="w-5 h-5 text-amber-600"></i>`;
+                uploadStatusText.innerHTML = `<strong>⚠️ Peraturan Sudah Ada:</strong> File <em>"${file.name}"</em> sudah terdaftar di sistem. Tidak ditambahkan ulang agar tidak terjadi duplikasi.`;
+                pdfFileInput.value = "";
+                lucide.createIcons();
+                return;
+            }
 
             uploadStatusBox.className = "p-4 rounded-xl text-xs flex items-center gap-3 bg-sky-50 border border-sky-200 text-sky-900";
             uploadStatusBox.classList.remove("hidden");

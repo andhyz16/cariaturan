@@ -151,12 +151,23 @@ async def upload_pdf(
         short_title = meta["short_title"]
         number_year = meta["number_year"]
 
-        # Parse articles
-        articles = parse_articles_from_pages(pages)
-
-        # Save to database
+        # Anti-duplicate check
         conn = get_connection()
         cursor = conn.cursor()
+        cursor.execute("SELECT id, title, filename FROM documents WHERE filename = ? OR title = ?", (safe_filename, final_title))
+        existing_doc = cursor.fetchone()
+        if existing_doc:
+            conn.close()
+            target_path.unlink(missing_ok=True)
+            return JSONResponse(
+                status_code=400,
+                content={
+                    "detail": f"Peraturan '{existing_doc['title']}' sudah ada di dalam sistem. Dokumen tidak ditambahkan ulang agar tidak terjadi duplikasi."
+                }
+            )
+
+        # Parse articles
+        articles = parse_articles_from_pages(pages)
 
         cursor.execute("""
             INSERT INTO documents (title, short_title, doc_type, number_year, filename, file_path, page_count, pasal_count)

@@ -4,6 +4,25 @@ Aplikasi web modern untuk **pencarian instan peraturan perundang-undangan (UU, P
 
 ---
 
+## 📚 Daftar Peraturan yang Tersedia (Katalog Aktif)
+
+Untuk menghindari penambahan dokumen ganda (*duplicate*), berikut adalah daftar 8 regulasi resmi yang saat ini telah terindeks:
+
+| No | Jenis | Nomor/Tahun | Judul Aturan | Jumlah Pasal | Halaman |
+|:--:|:-----:|:-----------:|:-------------|:------------:|:-------:|
+| 1 | **Permen** | No. 04/2026 | Pedoman Penggunaan SDA Air Tanah & Denda Administratif PNBP | 53 Pasal | 34 Hal |
+| 2 | **Permen** | No. 14/2024 | Penyelenggaraan Izin Pengusahaan & Persetujuan Penggunaan Air Tanah | 40 Pasal | 33 Hal |
+| 3 | **Permen** | No. 07/2026 | Standar Kegiatan Usaha Berbasis Risiko Sektor ESDM | 22 Pasal | 325 Hal |
+| 4 | **PP** | No. 28/2025 | Penyelenggaraan Perizinan Berusaha Berbasis Risiko | 1.133 Pasal | 383 Hal |
+| 5 | **UU** | No. 01/2022 | Hubungan Keuangan Antara Pemerintah Pusat Dan Pemerintahan Daerah | 430 Pasal | 143 Hal |
+| 6 | **UU** | No. 17/2019 | Sumber Daya Air (UU SDA Utama) | 173 Pasal | 90 Hal |
+| 7 | **UU** | No. 06/2023 | Cipta Karya (Sektor Sumber Daya Air) | 27 Pasal | 15 Hal |
+| 8 | **UU** | No. 06/2023 | Cipta Karya (Lengkap Seluruh Klaster) | 2.835 Pasal | 1.127 Hal |
+
+*Lihat rincian lengkap di file [DAFTAR_PERATURAN.md](DAFTAR_PERATURAN.md).*
+
+---
+
 ## ✨ Fitur Utama
 
 1. **⚡ Pencarian Instan (Live As-You-Type Search)**
