@@ -291,10 +291,16 @@
 
                 <div class="flex items-center justify-between text-xs text-slate-500 pt-2">
                     <span id="modalPageInfo">Halaman</span>
-                    <button id="btnCopyModalPasal" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition">
-                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                        <span>Salin Bunyi Pasal</span>
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <button id="btnCopyModalPasal" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>Salin Bunyi Pasal</span>
+                        </button>
+                        <a id="modalPdfLink" href="#" target="_blank" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-medium transition">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            <span>Buka PDF</span>
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -685,6 +691,8 @@
                 else if (item.doc_type === "Perpres") badgeColor = "bg-purple-100 text-purple-800 border-purple-200";
                 else if (item.doc_type === "Permen") badgeColor = "bg-amber-100 text-amber-800 border-amber-200";
 
+                const pageNum = item.page || 1;
+                const pdfUrl = item.filename ? `storage/uploads/${encodeURIComponent(item.filename)}#page=${pageNum}` : null;
                 const snippetHtml = createSnippet(item.content, tokens);
 
                 card.innerHTML = `
@@ -708,8 +716,9 @@
                         </div>
 
                         <div class="flex items-center gap-2 self-start">
-                            <span class="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
-                                Hal. ${item.page || 1}
+                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1 rounded-lg border border-sky-200 shadow-2xs">
+                                <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                                <span>Halaman ${pageNum}</span>
                             </span>
                         </div>
                     </div>
@@ -724,6 +733,12 @@
                         </p>
 
                         <div class="flex items-center gap-2">
+                            ${pdfUrl ? `
+                                <a href="${pdfUrl}" target="_blank" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-3 py-1.5 rounded-lg transition shadow-2xs" title="Buka PDF langsung di Halaman ${pageNum}">
+                                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                                    <span>Buka PDF (Hal. ${pageNum})</span>
+                                </a>
+                            ` : ''}
                             <button class="btn-copy inline-flex items-center gap-1.5 text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 font-medium px-2.5 py-1.5 rounded-lg transition" title="Salin teks pasal">
                                 <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                                 <span>Salin</span>
@@ -784,12 +799,21 @@
 
         function openArticleModal(item, tokens) {
             currentModalArticle = item;
+            const pageNum = item.page || 1;
             modalDocBadge.textContent = item.doc_type;
             modalPasalTitle.textContent = item.pasal_number;
             modalDocTitle.textContent = item.doc_title;
             modalBabTitle.textContent = item.bab || "";
             modalContent.innerHTML = highlightText(item.content, tokens);
-            modalPageInfo.textContent = `Halaman ${item.page || 1} • Dokumen: ${item.filename || item.short_title}`;
+            modalPageInfo.innerHTML = `<strong>📖 Halaman ${pageNum}</strong> • Dokumen: <em>${escapeHtml(item.filename || item.short_title)}</em>`;
+
+            const modalPdfBtn = document.getElementById("modalPdfLink");
+            if (modalPdfBtn && item.filename) {
+                modalPdfBtn.href = `storage/uploads/${encodeURIComponent(item.filename)}#page=${pageNum}`;
+                modalPdfBtn.innerHTML = `<i data-lucide="external-link" class="w-4 h-4"></i> Buka PDF Langsung di Halaman ${pageNum}`;
+                modalPdfBtn.classList.remove("hidden");
+            }
+
             articleModal.classList.remove("hidden");
             lucide.createIcons();
         }
@@ -799,9 +823,10 @@
         }
 
         function copyCitation(item) {
-            const text = `[${item.pasal_number} - ${item.doc_title}]\n\n"${item.content}"`;
+            const pageNum = item.page || 1;
+            const text = `[${item.pasal_number} - ${item.doc_title} (Halaman ${pageNum})]\n\n"${item.content}"`;
             navigator.clipboard.writeText(text).then(() => {
-                showToast(`Bunyi ${item.pasal_number} berhasil disalin!`);
+                showToast(`Bunyi ${item.pasal_number} (Halaman ${pageNum}) berhasil disalin!`);
             });
         }
 

@@ -112,7 +112,7 @@ function onSearchInput(e) {
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
         performSearch();
-    }, 120); // 120ms debounce for instantaneous search feel
+    }, 120);
 }
 
 function clearSearch() {
@@ -164,11 +164,13 @@ function renderResults(data) {
         const card = document.createElement("div");
         card.className = "result-card bg-white rounded-xl border border-slate-200 p-5 shadow-xs hover:border-sky-300";
 
-        // Determine badge color by doc_type
         let badgeColor = "bg-sky-100 text-sky-800 border-sky-200";
         if (item.doc_type === "PP") badgeColor = "bg-emerald-100 text-emerald-800 border-emerald-200";
         else if (item.doc_type === "Perpres") badgeColor = "bg-purple-100 text-purple-800 border-purple-200";
         else if (item.doc_type === "Permen") badgeColor = "bg-amber-100 text-amber-800 border-amber-200";
+
+        const pageNum = item.page_start || 1;
+        const pdfUrl = item.filename ? `/uploads/${encodeURIComponent(item.filename)}#page=${pageNum}` : null;
 
         card.innerHTML = `
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
@@ -191,8 +193,9 @@ function renderResults(data) {
                 </div>
 
                 <div class="flex items-center gap-2 self-start">
-                    <span class="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
-                        Hal. ${item.page_start}${item.page_end && item.page_end !== item.page_start ? `-${item.page_end}` : ""}
+                    <span class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1 rounded-lg border border-sky-200 shadow-2xs">
+                        <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                        <span>Halaman ${pageNum}</span>
                     </span>
                 </div>
             </div>
@@ -209,6 +212,12 @@ function renderResults(data) {
                 </p>
 
                 <div class="flex items-center gap-2">
+                    ${pdfUrl ? `
+                        <a href="${pdfUrl}" target="_blank" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-3 py-1.5 rounded-lg transition shadow-2xs" title="Buka PDF langsung di Halaman ${pageNum}">
+                            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                            <span>Buka PDF (Hal. ${pageNum})</span>
+                        </a>
+                    ` : ''}
                     <button class="btn-copy inline-flex items-center gap-1.5 text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 font-medium px-2.5 py-1.5 rounded-lg transition" title="Salin teks pasal">
                         <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                         <span>Salin</span>
@@ -221,7 +230,6 @@ function renderResults(data) {
             </div>
         `;
 
-        // Action bindings
         card.querySelector(".btn-view").addEventListener("click", () => openArticleModal(item));
         card.querySelector(".btn-copy").addEventListener("click", () => copyCitation(item));
 
@@ -234,15 +242,18 @@ function renderResults(data) {
 // Modal Article detail
 function openArticleModal(item) {
     currentModalArticle = item;
+    const pageNum = item.page_start || 1;
+
     modalDocBadge.textContent = item.doc_type;
     modalPasalTitle.textContent = item.pasal_number;
     modalDocTitle.textContent = item.doc_title;
     modalBabTitle.textContent = item.bab || "";
     modalContent.innerHTML = item.highlighted_content || escapeHtml(item.full_content);
-    modalPageInfo.textContent = `Halaman ${item.page_start}${item.page_end && item.page_end !== item.page_start ? ` - ${item.page_end}` : ""} (Dokumen: ${item.filename})`;
+    modalPageInfo.innerHTML = `<strong>📖 Halaman ${pageNum}</strong> • Berkas: <em>${escapeHtml(item.filename)}</em>`;
 
     if (item.filename) {
-        modalPdfLink.href = `/uploads/${item.filename}`;
+        modalPdfLink.href = `/uploads/${encodeURIComponent(item.filename)}#page=${pageNum}`;
+        modalPdfLink.innerHTML = `<i data-lucide="external-link" class="w-4 h-4"></i> Buka PDF Langsung di Halaman ${pageNum}`;
         modalPdfLink.classList.remove("hidden");
     } else {
         modalPdfLink.classList.add("hidden");
@@ -262,7 +273,8 @@ function copyModalPasalText() {
 }
 
 function copyCitation(item) {
-    const textToCopy = `[${item.pasal_number} - ${item.doc_title}]\n\n"${item.full_content}"`;
+    const pageNum = item.page_start || 1;
+    const textToCopy = `[${item.pasal_number} - ${item.doc_title} (Halaman ${pageNum})]\n\n"${item.full_content}"`;
     navigator.clipboard.writeText(textToCopy).then(() => {
         showToast(`Bunyi ${item.pasal_number} berhasil disalin!`);
     });
@@ -294,7 +306,6 @@ async function fetchDocumentsList() {
         const data = await res.json();
         const docs = data.documents;
 
-        // Populate filter dropdown
         filterDocSelect.innerHTML = `<option value="">Semua Dokumen</option>`;
         docs.forEach(doc => {
             const opt = document.createElement("option");
@@ -303,7 +314,6 @@ async function fetchDocumentsList() {
             filterDocSelect.appendChild(opt);
         });
 
-        // Populate table in modal
         docsTableBody.innerHTML = "";
         if (docs.length === 0) {
             docsTableBody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada dokumen yang diunggah.</td></tr>`;
@@ -324,7 +334,7 @@ async function fetchDocumentsList() {
                     </span>
                 </td>
                 <td class="p-3 font-semibold text-sky-700">${doc.pasal_count} Pasal</td>
-                <td class="p-3">${doc.page_count} Hal</td>
+                <td class="p-3 font-medium">${doc.page_count} Hal</td>
                 <td class="p-3 text-right">
                     <button class="btn-del-doc text-red-600 hover:text-red-800 p-1 rounded hover:bg-red-50 transition" title="Hapus Dokumen" data-id="${doc.id}">
                         <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -373,7 +383,6 @@ async function handleFileUpload(e) {
             uploadStatusIcon.innerHTML = `<i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i>`;
             uploadStatusText.textContent = `Sukses! ${result.message} Dokumen siap dicari.`;
 
-            // Reset input
             pdfFileInput.value = "";
             fetchStats();
             fetchDocumentsList();

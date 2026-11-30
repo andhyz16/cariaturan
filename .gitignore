@@ -14,9 +14,8 @@ storage/*.sqlite
 storage/*.sqlite3
 storage/*.db
 
-# Uploads (user uploaded PDFs)
-storage/uploads/*.pdf
-!storage/uploads/.gitkeep
+# Large omnibus files (>50MB)
+storage/uploads/*Cipta Karya.pdf
 
 # IDE & OS
 .vscode/
