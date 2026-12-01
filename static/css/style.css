@@ -1,13 +1,31 @@
 /* Custom styles for Kitab Air & Regulasi */
 
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button, a, select, input {
+    touch-action: manipulation;
+}
+
 /* Highlighted match badge */
 mark {
     background-color: #fef08a !important; /* amber-200 */
     color: #451a03 !important; /* amber-950 */
     font-weight: 600;
-    padding: 0.1rem 0.25rem;
+    padding: 0.05rem 0.2rem;
     border-radius: 0.25rem;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+/* Hide scrollbar on horizontal mobile rails */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
 }
 
 /* Custom smooth scrollbar */
@@ -30,9 +48,11 @@ mark {
 .result-card {
     transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
-.result-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+@media (hover: hover) {
+    .result-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    }
 }
 
 /* Filter pill animations */

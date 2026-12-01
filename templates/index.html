@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="overflow-x-hidden">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Kitab Air & Regulasi - Mesin Pencari UU & Aturan</title>
     <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -35,149 +35,164 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="/static/css/style.css">
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-sky-200">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans antialiased selection:bg-sky-200 overflow-x-hidden">
 
     <!-- Top Navigation Bar -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-cyan-500 flex items-center justify-center text-white shadow-md shadow-sky-500/20">
-                    <i data-lucide="scale" class="w-5 h-5"></i>
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-gradient-to-tr from-sky-600 to-cyan-500 flex items-center justify-center text-white shadow-md shadow-sky-500/20">
+                    <i data-lucide="scale" class="w-4 h-4 sm:w-5 sm:h-5"></i>
                 </div>
-                <div>
-                    <h1 class="text-lg font-bold text-slate-900 leading-tight flex items-center gap-2">
-                        Kitab Air & Regulasi
-                        <span class="text-xs bg-sky-100 text-sky-800 font-semibold px-2 py-0.5 rounded-full border border-sky-200">v1.0</span>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-lg font-bold text-slate-900 leading-tight flex items-center gap-1.5 truncate">
+                        <span class="truncate">Kitab Air & Regulasi</span>
+                        <span class="hidden md:inline-block text-[11px] bg-sky-100 text-sky-800 font-semibold px-2 py-0.5 rounded-full border border-sky-200 shrink-0">Lokal</span>
                     </h1>
-                    <p class="text-xs text-slate-500">Pencarian Cepat Undang-Undang & Peraturan Terkait</p>
+                    <p class="text-[11px] sm:text-xs text-slate-500 truncate">
+                        <span class="sm:hidden"><span id="statDocCountMobile">0</span> Aturan • <span id="statArticleCountMobile">0</span> Pasal</span>
+                        <span class="hidden sm:inline">Pencarian Cepat Undang-Undang & Peraturan Terkait</span>
+                    </p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-3">
-                <div id="statsSummary" class="hidden sm:flex items-center gap-2 text-xs font-medium text-slate-600 bg-slate-100 py-1.5 px-3 rounded-lg border border-slate-200">
+            <div class="flex items-center gap-2 shrink-0">
+                <div id="statsSummary" class="hidden lg:flex items-center gap-2 text-xs font-medium text-slate-600 bg-slate-100 py-1.5 px-3 rounded-lg border border-slate-200">
                     <span class="flex items-center gap-1"><i data-lucide="book-open" class="w-3.5 h-3.5 text-sky-600"></i> <span id="statDocCount">0</span> Dokumen</span>
                     <span class="text-slate-300">•</span>
                     <span class="flex items-center gap-1"><i data-lucide="file-text" class="w-3.5 h-3.5 text-sky-600"></i> <span id="statArticleCount">0</span> Pasal</span>
                 </div>
 
-                <button id="btnOpenDocs" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium py-2 px-3 sm:px-4 rounded-lg shadow-sm transition">
-                    <i data-lucide="folder-cog" class="w-4 h-4"></i>
-                    <span>Kelola Dokumen / Upload PDF</span>
+                <button type="button" id="btnOpenDocs" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 active:bg-slate-700 text-white text-xs sm:text-sm font-medium py-2 px-3 sm:px-4 rounded-lg shadow-sm transition">
+                    <i data-lucide="folder-cog" class="w-4 h-4 shrink-0"></i>
+                    <span class="hidden sm:inline">Kelola / Upload PDF</span>
+                    <span class="sm:hidden">Upload PDF</span>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- Main Content Container -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-7 flex flex-col gap-4 sm:gap-5">
 
         <!-- Search Hero Section -->
-        <div class="bg-gradient-to-br from-slate-900 via-sky-950 to-slate-900 rounded-2xl p-6 sm:p-10 shadow-xl text-white relative overflow-hidden">
-            <div class="absolute -right-12 -top-12 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="absolute -left-12 -bottom-12 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <section class="bg-gradient-to-br from-slate-900 via-sky-950 to-slate-900 rounded-2xl p-4 sm:p-8 shadow-lg text-white relative overflow-hidden">
+            <div class="absolute -right-12 -top-12 w-56 h-56 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -left-12 -bottom-12 w-56 h-56 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
             <div class="max-w-3xl mx-auto text-center relative z-10">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-semibold mb-4 border border-sky-400/20 backdrop-blur-sm">
+                <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 text-[11px] sm:text-xs font-semibold mb-2.5 sm:mb-3 border border-sky-400/20">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    Pencarian Instan (Live As-You-Type Search)
+                    Pencarian Instan & Cepat
                 </div>
-                <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3">
+                <h2 class="text-xl sm:text-3xl font-extrabold tracking-tight mb-1.5 sm:mb-2">
                     Cari Segala Aturan & UU Seketika
                 </h2>
-                <p class="text-sm sm:text-base text-slate-300 mb-8 max-w-xl mx-auto">
-                    Ketik kata kunci, masalah, atau topik (misal: <em>izin air, sanksi pencemaran, sumur bor</em>) — aturan dan bunyi pasal langsung muncul tanpa menunggu.
+                <p class="text-xs sm:text-sm text-slate-300 mb-4 sm:mb-6 max-w-xl mx-auto leading-relaxed">
+                    Ketik kata kunci, pasal, atau topik (misal: <em>izin air tanah, denda, sanksi pidana</em>) — aturan dan bunyi pasal langsung muncul.
                 </p>
 
-                <!-- Search Input Field -->
+                <!-- Search Input Field (16px font prevents iOS zoom) -->
                 <div class="relative text-slate-800 text-left">
-                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 sm:pl-4 flex items-center pointer-events-none text-slate-400">
                         <i data-lucide="search" class="w-5 h-5"></i>
                     </div>
                     <input 
-                        type="text" 
+                        type="search"
+                        inputmode="search"
+                        enterkeyhint="search"
                         id="searchInput" 
-                        autofocus
                         autocomplete="off"
-                        placeholder="Ketik topik atau kata kunci... (contoh: izin pengusahaan air, sanksi pidana, SPAM)" 
-                        class="w-full pl-12 pr-24 py-4 rounded-xl text-slate-900 bg-white border border-slate-200 shadow-2xl focus:outline-none focus:ring-4 focus:ring-sky-500/30 text-base sm:text-lg transition"
+                        autocorrect="off"
+                        spellcheck="false"
+                        placeholder="Ketik kata kunci atau nomor pasal..." 
+                        class="w-full pl-11 pr-14 py-3 sm:py-3.5 rounded-xl text-slate-900 bg-white border border-slate-200 shadow-xl focus:outline-none focus:ring-4 focus:ring-sky-500/30 text-base transition appearance-none"
                     >
-                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center gap-2">
-                        <button id="btnClearSearch" class="hidden text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition" title="Hapus ketikan">
-                            <i data-lucide="x" class="w-5 h-5"></i>
-                        </button>
-                        <div id="searchSpinner" class="hidden">
-                            <i data-lucide="loader-2" class="w-5 h-5 text-sky-600 animate-spin"></i>
+                    <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center gap-1">
+                        <div id="searchSpinner" class="hidden p-1.5">
+                            <svg class="w-4 h-4 text-sky-600 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                            </svg>
                         </div>
+                        <button type="button" id="btnClearSearch" class="hidden text-slate-400 hover:text-slate-600 active:bg-slate-200 p-2 rounded-lg hover:bg-slate-100 transition" aria-label="Hapus pencarian">
+                            <i data-lucide="x" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                        </button>
                     </div>
                 </div>
 
-                <!-- Quick Query Tags -->
-                <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
-                    <span class="text-slate-400">Coba cari:</span>
-                    <button class="quick-tag bg-white/10 hover:bg-white/20 text-slate-200 px-2.5 py-1 rounded-md transition backdrop-blur-xs">Izin Pengusahaan Air</button>
-                    <button class="quick-tag bg-white/10 hover:bg-white/20 text-slate-200 px-2.5 py-1 rounded-md transition backdrop-blur-xs">Hak Rakyat atas Air</button>
-                    <button class="quick-tag bg-white/10 hover:bg-white/20 text-slate-200 px-2.5 py-1 rounded-md transition backdrop-blur-xs">Sanksi Pidana</button>
-                    <button class="quick-tag bg-white/10 hover:bg-white/20 text-slate-200 px-2.5 py-1 rounded-md transition backdrop-blur-xs">Pencemaran Air</button>
-                    <button class="quick-tag bg-white/10 hover:bg-white/20 text-slate-200 px-2.5 py-1 rounded-md transition backdrop-blur-xs">Air Tanah</button>
-                    <button class="quick-tag bg-white/10 hover:bg-white/20 text-slate-200 px-2.5 py-1 rounded-md transition backdrop-blur-xs">Pasal 33</button>
+                <!-- Quick Query Tags (Horizontal scroll rail on mobile) -->
+                <div class="mt-3 sm:mt-4 flex items-center sm:justify-center gap-1.5 sm:gap-2 overflow-x-auto sm:flex-wrap no-scrollbar pb-0.5 text-xs">
+                    <span class="text-slate-400 shrink-0 text-[11px] sm:text-xs">Coba:</span>
+                    <button type="button" class="quick-tag shrink-0 bg-white/10 hover:bg-white/20 active:bg-white/30 text-slate-100 px-2.5 py-1.5 rounded-lg transition">Izin Pengusahaan Air</button>
+                    <button type="button" class="quick-tag shrink-0 bg-white/10 hover:bg-white/20 active:bg-white/30 text-slate-100 px-2.5 py-1.5 rounded-lg transition">Air Tanah</button>
+                    <button type="button" class="quick-tag shrink-0 bg-white/10 hover:bg-white/20 active:bg-white/30 text-slate-100 px-2.5 py-1.5 rounded-lg transition">Sanksi Pidana</button>
+                    <button type="button" class="quick-tag shrink-0 bg-white/10 hover:bg-white/20 active:bg-white/30 text-slate-100 px-2.5 py-1.5 rounded-lg transition">Denda Administratif</button>
+                    <button type="button" class="quick-tag shrink-0 bg-white/10 hover:bg-white/20 active:bg-white/30 text-slate-100 px-2.5 py-1.5 rounded-lg transition">Hak Rakyat atas Air</button>
+                    <button type="button" class="quick-tag shrink-0 bg-white/10 hover:bg-white/20 active:bg-white/30 text-slate-100 px-2.5 py-1.5 rounded-lg transition">Pasal 5</button>
                 </div>
             </div>
-        </div>
+        </section>
 
         <!-- Filter & Control Toolbar -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200">
+        <section class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3 pb-3 border-b border-slate-200">
             <!-- Filter Pills -->
-            <div class="flex flex-wrap items-center gap-2" id="docTypeFilters">
-                <button data-type="Semua" class="filter-pill active px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-sky-600 text-white shadow-xs transition">
-                    Semua Jenis
+            <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5" id="docTypeFilters">
+                <button type="button" data-type="Semua" class="filter-pill active shrink-0 px-3 sm:px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-sky-600 text-white shadow-xs transition">
+                    Semua
                 </button>
-                <button data-type="UU" class="filter-pill px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
-                    UU (Undang-Undang)
+                <button type="button" data-type="UU" class="filter-pill shrink-0 px-3 sm:px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
+                    UU
                 </button>
-                <button data-type="PP" class="filter-pill px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
-                    PP (Peraturan Pemerintah)
+                <button type="button" data-type="PP" class="filter-pill shrink-0 px-3 sm:px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
+                    PP
                 </button>
-                <button data-type="Perpres" class="filter-pill px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
+                <button type="button" data-type="Perpres" class="filter-pill shrink-0 px-3 sm:px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
                     Perpres
                 </button>
-                <button data-type="Permen" class="filter-pill px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
+                <button type="button" data-type="Permen" class="filter-pill shrink-0 px-3 sm:px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
                     Permen
                 </button>
             </div>
 
             <!-- Specific Document Select Filter -->
-            <div class="flex items-center gap-2">
-                <label for="filterDocSelect" class="text-xs text-slate-500 whitespace-nowrap">Filter Dokumen:</label>
-                <select id="filterDocSelect" class="text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500 max-w-[240px] truncate">
+            <div class="flex items-center gap-2 w-full md:w-auto">
+                <label for="filterDocSelect" class="text-xs font-medium text-slate-500 shrink-0">Dokumen:</label>
+                <select id="filterDocSelect" class="flex-1 md:flex-none md:w-[270px] h-9 text-xs bg-white border border-slate-200 rounded-lg px-2.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500 truncate">
                     <option value="">Semua Dokumen</option>
                 </select>
             </div>
-        </div>
+        </section>
 
         <!-- Results Counter & Info Bar -->
-        <div class="flex items-center justify-between text-xs text-slate-500 px-1">
-            <div id="resultsCount">Menampilkan hasil...</div>
-            <div class="flex items-center gap-1.5 text-slate-400">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 px-0.5">
+            <div id="resultsCount" class="font-medium">Ketik kata kunci untuk mencari aturan</div>
+            <div class="hidden sm:flex items-center gap-1.5 text-slate-400">
                 <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i>
                 Pencarian Full-Text SQLite FTS5 Aktif
             </div>
         </div>
 
-        <!-- Search Results Grid/List -->
-        <div id="resultsContainer" class="space-y-4">
-            <!-- Dynamic items rendered by JavaScript -->
+        <!-- Search Results List -->
+        <div id="resultsContainer" class="space-y-3 sm:space-y-4"></div>
+
+        <!-- Load More Button -->
+        <div id="loadMoreWrapper" class="hidden text-center pt-1 pb-2">
+            <button type="button" id="btnLoadMore" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-100 active:bg-slate-200 text-slate-700 border border-slate-300 text-xs sm:text-sm font-semibold py-2.5 px-6 rounded-xl shadow-xs transition">
+                <span>Tampilkan Lebih Banyak</span>
+                <span id="loadMoreRemaining" class="text-sky-700 font-bold"></span>
+            </button>
         </div>
 
         <!-- Empty State (No Results) -->
-        <div id="emptyState" class="hidden text-center py-16 px-4 bg-white rounded-2xl border border-slate-200">
-            <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
-                <i data-lucide="search-x" class="w-8 h-8"></i>
+        <div id="emptyState" class="hidden text-center py-12 sm:py-16 px-4 bg-white rounded-2xl border border-slate-200">
+            <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="search-x" class="w-7 h-7"></i>
             </div>
-            <h3 class="text-lg font-bold text-slate-800 mb-1">Tidak Ada Aturan yang Cocok</h3>
-            <p class="text-sm text-slate-500 max-w-md mx-auto mb-6">
-                Coba gunakan kata kunci yang lebih umum, periksa ejaan, atau unggah PDF peraturan terkait di menu Kelola Dokumen.
+            <h3 class="text-base sm:text-lg font-bold text-slate-800 mb-1">Tidak Ada Aturan yang Cocok</h3>
+            <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mb-5">
+                Coba gunakan kata kunci yang lebih umum, periksa ejaan, atau unggah PDF peraturan terkait.
             </p>
-            <button id="btnEmptyUpload" class="inline-flex items-center gap-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold py-2 px-4 rounded-lg transition">
+            <button type="button" id="btnEmptyUpload" class="inline-flex items-center gap-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold py-2.5 px-4 rounded-lg transition">
                 <i data-lucide="upload" class="w-4 h-4"></i>
                 Upload Dokumen PDF Sekarang
             </button>
@@ -186,74 +201,59 @@
     </main>
 
     <!-- Footer -->
-    <footer class="mt-auto border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
-        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+    <footer class="mt-auto border-t border-slate-200 bg-white py-4 sm:py-5 text-center text-[11px] sm:text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
             <p>© 2026 Kitab Air & Regulasi. Sistem Pencarian Cepat Peraturan Perundang-Undangan Indonesia.</p>
-            <p class="flex items-center gap-1.5">
-                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i> 100% Pemrosesan Cepat & Lokal
+            <p class="flex items-center gap-1.5 text-slate-400">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i> 100% Pemrosesan Cepat & Lokal
             </p>
         </div>
     </footer>
 
     <!-- MODAL: Manage Documents & PDF Upload -->
-    <div id="docsModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <!-- Modal Header -->
-            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="files" class="w-5 h-5 text-sky-600"></i>
-                    <h3 class="font-bold text-slate-900 text-base">Kelola Dokumen Peraturan (PDF)</h3>
+    <div id="docsModal" class="modal-backdrop fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90dvh] flex flex-col overflow-hidden">
+            <div class="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-2 min-w-0">
+                    <i data-lucide="files" class="w-5 h-5 text-sky-600 shrink-0"></i>
+                    <h3 class="font-bold text-slate-900 text-sm sm:text-base truncate">Kelola Dokumen Peraturan (PDF)</h3>
                 </div>
-                <button id="btnCloseDocsModal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-200 transition">
+                <button type="button" id="btnCloseDocsModal" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200 transition shrink-0">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <div class="p-6 overflow-y-auto space-y-6 flex-1">
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1">
                 <!-- Upload Zone -->
-                <div class="border-2 border-dashed border-sky-300 rounded-xl p-6 text-center bg-sky-50/50 hover:bg-sky-50 transition relative" id="dropZone">
+                <div class="border-2 border-dashed border-sky-300 rounded-xl p-5 sm:p-6 text-center bg-sky-50/50 hover:bg-sky-50 transition relative" id="dropZone">
                     <input type="file" id="pdfFileInput" accept="application/pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                     <div class="flex flex-col items-center pointer-events-none">
-                        <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center mb-3">
+                        <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center mb-2.5">
                             <i data-lucide="upload-cloud" class="w-6 h-6"></i>
                         </div>
                         <h4 class="font-semibold text-slate-800 text-sm mb-1">Klik atau Tarik File PDF ke Sini</h4>
-                        <p class="text-xs text-slate-500 mb-3">Sistem otomatis mendeteksi Nomor UU/PP, mengekstrak semua BAB dan PASAL, lalu langsung mengindeksnya.</p>
+                        <p class="text-xs text-slate-500 mb-2.5 max-w-md">Sistem otomatis mendeteksi Nomor UU/PP, mengekstrak semua BAB dan PASAL, lalu langsung mengindeksnya.</p>
                         <span class="inline-block text-[11px] bg-sky-200 text-sky-800 font-medium px-2.5 py-0.5 rounded-full">Format .pdf</span>
                     </div>
                 </div>
 
                 <!-- Upload Progress & Status Alert -->
-                <div id="uploadStatusBox" class="hidden p-4 rounded-xl text-xs flex items-center gap-3">
-                    <div id="uploadStatusIcon"></div>
-                    <div id="uploadStatusText" class="flex-1 font-medium"></div>
+                <div id="uploadStatusBox" class="hidden p-3.5 rounded-xl text-xs flex items-center gap-3">
+                    <div id="uploadStatusIcon" class="shrink-0"></div>
+                    <div id="uploadStatusText" class="flex-1 font-medium leading-relaxed"></div>
                 </div>
 
-                <!-- Existing Documents Table -->
+                <!-- Existing Documents Responsive List -->
                 <div>
-                    <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Dokumen yang Terindeks</h4>
-                    <div class="border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
-                        <table class="w-full text-left text-xs text-slate-600">
-                            <thead class="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
-                                <tr>
-                                    <th class="p-3">Nama Peraturan</th>
-                                    <th class="p-3">Jenis</th>
-                                    <th class="p-3">Jumlah Pasal</th>
-                                    <th class="p-3">Halaman</th>
-                                    <th class="p-3 text-right">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="docsTableBody" class="divide-y divide-slate-100 bg-white">
-                                <!-- Populated dynamically -->
-                            </tbody>
-                        </table>
+                    <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">Dokumen yang Terindeks</h4>
+                    <div id="docsTableBody" class="border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100 bg-white">
+                        <!-- Populated dynamically -->
                     </div>
                 </div>
             </div>
 
-            <!-- Modal Footer -->
-            <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 text-right">
-                <button id="btnCloseDocsModal2" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold py-2 px-4 rounded-lg transition">
+            <div class="px-4 sm:px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+                <button type="button" id="btnCloseDocsModal2" class="w-full sm:w-auto bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold py-2.5 sm:py-2 px-5 rounded-lg transition">
                     Tutup
                 </button>
             </div>
@@ -261,50 +261,48 @@
     </div>
 
     <!-- MODAL: Full Article Detail -->
-    <div id="articleModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden">
-            <!-- Modal Header -->
-            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-                <div class="flex items-center gap-2">
-                    <span id="modalDocBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800">UU</span>
-                    <h3 id="modalPasalTitle" class="font-bold text-slate-900 text-base">Pasal</h3>
+    <div id="articleModal" class="modal-backdrop fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90dvh] flex flex-col overflow-hidden">
+            <div class="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="modalDocBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 shrink-0">UU</span>
+                    <h3 id="modalPasalTitle" class="font-bold text-slate-900 text-sm sm:text-base truncate">Pasal</h3>
                 </div>
-                <button id="btnCloseArticleModal" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-200 transition">
+                <button type="button" id="btnCloseArticleModal" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200 transition shrink-0">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <!-- Modal Body -->
-            <div class="p-6 overflow-y-auto space-y-4 flex-1">
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-3.5 flex-1">
                 <div>
-                    <h4 id="modalDocTitle" class="text-sm font-semibold text-slate-900"></h4>
-                    <p id="modalBabTitle" class="text-xs text-slate-500 font-medium"></p>
+                    <h4 id="modalDocTitle" class="text-xs sm:text-sm font-semibold text-slate-900 leading-snug"></h4>
+                    <p id="modalBabTitle" class="text-[11px] sm:text-xs text-slate-500 font-medium mt-0.5"></p>
                 </div>
 
-                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                    <div id="modalContent" class="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap font-sans"></div>
+                <div class="bg-slate-50 p-3.5 sm:p-4 rounded-xl border border-slate-200">
+                    <div id="modalContent" class="text-[13px] sm:text-sm text-slate-800 leading-relaxed whitespace-pre-wrap break-words font-sans"></div>
                 </div>
+            </div>
 
-                <div class="flex items-center justify-between text-xs text-slate-500 pt-2">
-                    <span id="modalPageInfo">Halaman</span>
-                    <div class="flex items-center gap-2">
-                        <button id="btnCopyModalPasal" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition">
-                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                            <span>Salin Bunyi Pasal</span>
-                        </button>
-                        <a id="modalPdfLink" href="#" target="_blank" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 font-medium transition">
-                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                            <span>Buka PDF</span>
-                        </a>
-                    </div>
+            <div class="px-4 sm:px-6 py-3 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <span id="modalPageInfo" class="text-[11px] sm:text-xs text-slate-600 truncate">Halaman</span>
+                <div class="grid grid-cols-2 sm:flex items-center gap-2">
+                    <button type="button" id="btnCopyModalPasal" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold transition">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span>Salin Pasal</span>
+                    </button>
+                    <a id="modalPdfLink" href="#" target="_blank" class="hidden inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        <span>Buka PDF</span>
+                    </a>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Notification Toast -->
-    <div id="toast" class="fixed bottom-6 right-6 z-50 hidden bg-slate-900 text-white text-xs font-medium py-3 px-4 rounded-xl shadow-2xl flex items-center gap-2 animate-in slide-in-from-bottom-5">
-        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+    <div id="toast" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 z-50 hidden bg-slate-900 text-white text-xs font-medium py-3 px-4 rounded-xl shadow-2xl flex items-center justify-center sm:justify-start gap-2">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
         <span id="toastMsg">Teks disalin ke clipboard</span>
     </div>
 
